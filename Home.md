@@ -38,11 +38,12 @@ You can either download the source from the "files section":/projects/hpl/files 
 * You will have to build the CALDGEMM library first, after settings its build configuration file config_options.mak.
 * As the original HPL, HPL-GPU requires a build configuration file called Make.ARCHNAME. The suggested method is to adapt the Make.Generic file, which is preconfigured properly for most cases.
 
+See the [[How-to|Howto]] for details.
+
 ## Running
 
 As with the original HPL the build will put a binary and a sample configuration into **bin/ARCHNAME**.
-
-As with the original HPL the configuration file must be called **HPL.dat**. Note, however, that the options in the configuration file have changed. Therefore you cannot copy a configuration file from the original HPL, but have to create a configuration file anew. The sample file will give you a working configuration for a single nodes. Note that the HPL-GPU process will by default use all cores of a node, therefore you should only run one process per node.
+The configuration file must be called **HPL.dat**. Note, however, that the options in the configuration file have changed. Therefore you cannot copy a configuration file from the original HPL, but have to create a configuration file anew. The sample file will give you a working configuration for a single nodes. Note that the HPL-GPU process will by default use all cores of a node, therefore you should only run one process per node. Details can be found in the [[How-to|Howto]].
 
 ## License
 
