@@ -6,7 +6,7 @@ This version of Linpack differs from the HPL as published by netlib.org in multi
 
 The following software is required by HPL-GPU:
 
-* An MPI library, tested are
+* An MPI library (for multiple nodes), tested are
  * OpenMPI (<http://www.open-mpi.org/>)
  * MVPICH (<http://mvapich.cse.ohio-state.edu/>)
  * MVAPICH2 (<http://mvapich.cse.ohio-state.edu/overview/mvapich2/>)
