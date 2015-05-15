@@ -10,23 +10,23 @@ The following software is required by HPL-GPU:
 
 * An MPI library (for multiple nodes), tested are
  * [OpenMPI](<http://www.open-mpi.org/>)
- * MVPICH (<http://mvapich.cse.ohio-state.edu/>)
- * MVAPICH2 (<http://mvapich.cse.ohio-state.edu/overview/mvapich2/>)
-* A "BLAS" library (see <http://netlib.org/blas/>)
- * Intel MKL (<https://software.intel.com/en-us/intel-mkl>)
- * AMD ACML (<http://developer.amd.com/tools-and-sdks/cpu-development/amd-core-math-library-acml/>)
- * GotoBLAS2 (<https://www.tacc.utexas.edu/research-development/tacc-software/gotoblas2>)
+ * [MVPICH](<http://mvapich.cse.ohio-state.edu/>)
+ * [MVAPICH2](<http://mvapich.cse.ohio-state.edu/overview/mvapich2/>)
+* A [BLAS](<http://netlib.org/blas/>) library
+ * [Intel MKL](<https://software.intel.com/en-us/intel-mkl>)
+ * [AMD ACML](<http://developer.amd.com/tools-and-sdks/cpu-development/amd-core-math-library-acml/>)
+ * [GotoBLAS2](<https://www.tacc.utexas.edu/research-development/tacc-software/gotoblas2>)
   * Only the above libraries are tested. Some patches must be applied for GotoBLAS2 and ACML before they can be used, in order to reserve CPU cores for the GPU. Other BLAS libraries might work as well, but similar patches are likely required.
-* The CALDGEMM library (<https://github.com/davidrohr/caldgemm>)
+* The [CALDGEMM](<https://github.com/davidrohr/caldgemm>) library
  * CALDGEMM requires a BLAS library itself.
  * CALDGEMM provides several backends for the DGEMM operation:
     * CPU Backend: No additional requirements
-    * OpenCL Backend: Requires an OpenCL 1.2 capable SDK like the AMD APP SDK (<http://developer.amd.com/tools-and-sdks/opencl-zone/amd-accelerated-parallel-processing-app-sdk/>)
-    * CUDA Backend: Requires the NVIDIA CUDA SDK (<https://developer.nvidia.com/cuda-downloads>)
+    * [OpenCL](<https://www.khronos.org/opencl/>) Backend: Requires an OpenCL 1.2 capable SDK like the [AMD APP SDK](<http://developer.amd.com/tools-and-sdks/opencl-zone/amd-accelerated-parallel-processing-app-sdk/>)
+    * CUDA Backend: Requires the [NVIDIA CUDA SDK](<https://developer.nvidia.com/cuda-downloads>)
     * CAL Backend: Requires the deprecated AMD Stream SDK (the newer SDKs do no longer contain the CAL headers).
 * C++ compiler
  * pthreads support
-* "Intel(R) Threading Building Blocks":http://www.threadingbuildingblocks.org/
+* [Intel(R) Threading Building Blocks](<http://www.threadingbuildingblocks.org/>)
  * Optional (The build process will try to download and install TBB if it is not available in the source tree. As long as the computer that builds HPL has internet access you do not have to worry about installing TBB.)
  * Required for improved swaps for which you ironically currently need an AMD CPU.
 
@@ -46,7 +46,7 @@ As with the original HPL the configuration file must be called **HPL.dat**. Note
 
 ## License
 
-HPL-GPU is made up of parts that are licensed under the "GNU General Public License Version 3":http://www.gnu.org/licenses/gpl-3.0.html and parts that are licensed under the . The license of each source file is noted in the header of the file. The parts licensed under the GNU General Public License Version 3 grant the following special exception:
+HPL-GPU is made up of parts that are licensed under the [GNU General Public License Version 3](<http://www.gnu.org/licenses/gpl-3.0.html>) and parts that are licensed under the . The license of each source file is noted in the header of the file. The parts licensed under the GNU General Public License Version 3 grant the following special exception:
 
 "Use with the Original BSD License."
 
