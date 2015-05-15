@@ -38,9 +38,9 @@ You can either download the source from the "files section":/projects/hpl/files 
 
 ## Running
 
-As with the original HPL the build will put a binary and a sample configuration into @bin/ARCHNAME@.
+As with the original HPL the build will put a binary and a sample configuration into **bin/ARCHNAME**.
 
-As with the original HPL the configuration file must be called @HPL.dat@. Note, however, that the options in the configuration file have changed. Therefore you cannot copy a configuration file from the original HPL, but have to create a configuration file anew. The sample file will give you a working configuration for a single nodes. Note that the HPL-GPU process will by default use all cores of a node, therefore you should only run one process per node.
+As with the original HPL the configuration file must be called **HPL.dat**. Note, however, that the options in the configuration file have changed. Therefore you cannot copy a configuration file from the original HPL, but have to create a configuration file anew. The sample file will give you a working configuration for a single nodes. Note that the HPL-GPU process will by default use all cores of a node, therefore you should only run one process per node.
 
 ## License
 
