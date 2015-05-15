@@ -46,7 +46,7 @@ As with the original HPL the configuration file must be called **HPL.dat**. Note
 
 ## License
 
-HPL-GPU is made up of parts that are licensed under the [GNU General Public License Version 3](<http://www.gnu.org/licenses/gpl-3.0.html>) and parts that are licensed under the . The license of each source file is noted in the header of the file. The parts licensed under the GNU General Public License Version 3 grant the following special exception:
+HPL-GPU is made up of parts that are licensed under the [GNU General Public License Version 3](<http://www.gnu.org/licenses/gpl-3.0.html>) and parts that are licensed under the [[4-clause BSD license|HPL BSD License]]. The license of each source file is noted in the header of the file. The parts licensed under the GNU General Public License Version 3 grant the following special exception:
 
 "Use with the Original BSD License."
 
