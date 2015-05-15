@@ -2,6 +2,8 @@
 
 This version of Linpack differs from the HPL as published by netlib.org in multiple aspects, this includes build requirements and configuration, run configuration and license. All of these are covered in this wiki. A lot of technical details regarding the modifications can be found in the references section.
 
+The [[How-to|Howto]] provides a detailed tutorial, how to configure, build, tune and run HPL-GPU and CALDGEMM.
+
 ## Requirements
 
 The following software is required by HPL-GPU:
