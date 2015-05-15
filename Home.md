@@ -7,13 +7,21 @@ This version of Linpack differs from the HPL as published by netlib.org in multi
 The following software is required by HPL-GPU:
 
 * An MPI library, tested are
- * "OpenMPI":http://www.open-mpi.org/
- * "MVPICH":http://mvapich.cse.ohio-state.edu/
- * "MVAPICH2":http://mvapich.cse.ohio-state.edu/overview/mvapich2/
-* A "BLAS":http://netlib.org/blas/ library
- * Only tested version is "GotoBLAS":http://www.tacc.utexas.edu/tacc-projects/gotoblas2/
- * On most CPUs this is also the fastest version.
-* "CALDGEMM":http://code.compeng.uni-frankfurt.de/projects/caldgemm
+ * OpenMPI (<http://www.open-mpi.org/>)
+ * MVPICH (<http://mvapich.cse.ohio-state.edu/>)
+ * MVAPICH2 (<http://mvapich.cse.ohio-state.edu/overview/mvapich2/>)
+* A "BLAS" library (see <http://netlib.org/blas/>)
+ * Intel MKL (<https://software.intel.com/en-us/intel-mkl>)
+ * AMD ACML (<http://developer.amd.com/tools-and-sdks/cpu-development/amd-core-math-library-acml/>)
+ * GotoBLAS2 (<https://www.tacc.utexas.edu/research-development/tacc-software/gotoblas2>)
+  * Only the above libraries are tested. Some patches must be applied for GotoBLAS2 and ACML before they can be used, in order to reserve CPU cores for the GPU. Other BLAS libraries might work as well, but similar patches are likely required.
+* The CALDGEMM library (<https://github.com/davidrohr/caldgemm>)
+ * CALDGEMM requires a BLAS library itself.
+ * CALDGEMM provides several backends for the DGEMM operation:
+    * CPU Backend: No additional requirements
+    * OpenCL Backend: Requires an OpenCL 1.2 capable SDK like the AMD APP SDK (<http://developer.amd.com/tools-and-sdks/opencl-zone/amd-accelerated-parallel-processing-app-sdk/>)
+    * CUDA Backend: Requires the NVIDIA CUDA SDK (<https://developer.nvidia.com/cuda-downloads>)
+    * CAL Backend: Requires the deprecated AMD Stream SDK (the newer SDKs do no longer contain the CAL headers).
 * C++ compiler
  * pthreads support
 * "Intel(R) Threading Building Blocks":http://www.threadingbuildingblocks.org/
