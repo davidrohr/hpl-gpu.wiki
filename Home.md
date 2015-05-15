@@ -9,7 +9,7 @@ The [[How-to|Howto]] provides a detailed tutorial, how to configure, build, tune
 The following software is required by HPL-GPU:
 
 * An MPI library (for multiple nodes), tested are
- * OpenMPI (<http://www.open-mpi.org/>)
+ * [OpenMPI](<http://www.open-mpi.org/>)
  * MVPICH (<http://mvapich.cse.ohio-state.edu/>)
  * MVAPICH2 (<http://mvapich.cse.ohio-state.edu/overview/mvapich2/>)
 * A "BLAS" library (see <http://netlib.org/blas/>)
