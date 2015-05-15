@@ -1,6 +1,6 @@
 # High Performance Linpack for GPUs (HPL-GPU)
 
-This version of Linpack differs from the HPL as published by netlib.org in multiple aspects, this includes build requirements and configuration, run configuration and license. All of these are covered in this wiki. A lot of technical details regarding the modifications can be found in the references section.
+HPL-GPU is an implementation of the Linpack benchmark tuned for heterogeneous systems with GPUs. It is derrived from [High Performance Linpack (HPL)](<http://www.netlib.org/benchmark/hpl/>). This version of Linpack differs from HPL in multiple aspects, this includes build requirements and configuration, run configuration and license. All of these are covered in this wiki. A lot of technical details regarding the modifications can be found in the references section.
 
 The [[How-to|Howto]] provides a detailed tutorial, how to configure, build, tune and run HPL-GPU and CALDGEMM.
 
