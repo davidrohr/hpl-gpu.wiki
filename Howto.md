@@ -56,7 +56,7 @@ git clone https://github.com/davidrohr/hpl-gpu.git
 <pre>cp $(HOME)/caldgemm/environment/caldgemm_setenv.sh.sample $(HOME)/caldgemm_setenv.sh´</pre>
   * No, you can set the environment via:
 <pre>source $(HOME)/caldgemm_setenv.sh</pre>
-    * If one of the `ulimit` commands in the script fails, you have properly not set up `/etc/security/limits.conf` properly as explained above.
+    * If one of the `ulimit` commands in the script fails, you have probably not set up `/etc/security/limits.conf` properly as explained above.
     * If you want to have the proper environment available upon login as `hpluser`, add `source $(HOME)/caldgemm_setenv.sh` to `/home/hpluser/.bashrc`.
     * This script will modify your `DISPLAY` variable to enable a headless X setup. This will break SSH X-forwarding. Please refer to [[Headless System with X Server]] for details.
 
