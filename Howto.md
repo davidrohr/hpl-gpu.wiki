@@ -338,4 +338,7 @@ so PCI Express does not limit the DGEMM performance as long as it is below 13 TF
   * The [[CALDGEMM Performance Guide for CAL and OpenCL|CALDGEMM-Performance-Optimization-Guide-(CAL---OpenCL-without-GPU_C)]] gives an overview over many CALDGEMM tuning options. However, not all of the remarks in there are relevant for the new OpenCL version with the `GPU_C` option. But is a good starting place.
   * The [[CALDGEMM Performance Guide for OpenCL and CUDA|CALDGEMM-Performance-Optimization-Guide-(OpenCL---CUDA)]] provides guideline updates for the new GPU_C option. It supersedes the older guide for GPU_C where the guidelines differ, but it does not repeat all the basic guidelines from the older guide. In general, it is a good idea for an enthusiastic user to go through both guides to learn about the internals.
   * For reference, the is a list of all [[CALDGEMM Command Line Options]] and a set of [[CALDGEMM dgemm_bench examples]].
-* As soon as CALDGEMM achieves good DGEMM performance, the next goal is to transfer and maintain this performance in HPL-GPU. Please refer to [[HPL Tuning]] for guidelines. 
+* As soon as CALDGEMM achieves good DGEMM performance, the next goal is to transfer and maintain this performance in HPL-GPU. Please refer to [[HPL Tuning]] for guidelines. It is suggested to use the new generic runtime configuration interface as explained in [[HPL Tuning]]. Refer to the following two sample files for the generic configuration:
+  * [[HPL GPU Generic Runtime Configuration Sample]]
+  * [[HPL GPU Generic Compile Time Configuration Sample]]
+for a complete list of all available compile time configuration options, please refer to [[HPL Compile Time Options]].
