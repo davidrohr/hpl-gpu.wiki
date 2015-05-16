@@ -29,12 +29,31 @@ We will install HPL for the user called `hpluser`. Make sure that this user exis
 
 As a next step, we will have to set up the environment. We will setup environment variables pointing to all the software packages (these are needed by the build process), some environment variables related to GPUs and to the X server, and we set certain `ulimit` values correctly to allow large memory allocation.
 
-First, we need to create a private library path, which we use to preload libraries by putting this first in `$LD_LIBRARY_PATH`. We also need a temp directory for downloads, etc.
+* First, we need to create a private library path, which we use to preload libraries by putting this first in `$LD_LIBRARY_PATH`. We also need a temp directory for downloads, etc.
 <pre>mkdir $HOME/lib $HOME/tmp</pre>
 
-For allowing large memory allocations, we will have to edit the `ulimit` limits for the non-root user `hpluser`. For this, we edit `/etc/security/limits.conf`
-* Add:
+* For allowing large memory allocations, we will have to edit the `ulimit` limits for the non-root user `hpluser`. For this, we edit `/etc/security/limits.conf`
+  * Add:
 <pre>drohr            -       memlock         unlimited          (drohr is the username)</pre>
+
+* Next, we download the HPL-GPU and CALDGEMM software (because they contain some scripts required here). You can either install the latest release (by cloning the respective tag from the git repository, or by downloading the file) or you can check out the current `master` branch, for the very newest version. The `master` branch in the repository should usually be stable, while the `test` branch is used for development.
+  * Downloading the files of the latest release: In this case please unpack the files to $(HOME) and create symlinks `$HOME/caldgemm` and `$HOME/hpl-gpu` pointing to the versioned directories.
+  * For cloning the master repository, do
+<pre>
+cd $HOME
+git clone https://github.com/davidrohr/caldgemm.git
+git clone https://github.com/davidrohr/hpl-gpu.git
+</pre>
+
+* CALDGEMM comes with an example script for the environment: [caldgemm_setenv.sh.sample](<https://github.com/davidrohr/caldgemm/blob/master/environment/caldgemm_setenv.sh.sample>). If you leave all directories as they are in this howto, you can just use this script as is. Otherwise, please change the script accordingly.
+
+  * To bring the script in place:
+<pre>cp $(HOME)/caldgemm/environment/caldgemm_setenv.sh.sample $(HOME)/caldgemm_setenv.sh´</pre>
+  * No, you can set the environment via:
+<pre>source $(HOME)/caldgemm_setenv.sh</pre>
+    * If one of the `ulimit` commands in the script fails, you have properly not set up `/etc/security/limits.conf` properly as explained above.
+    * If you want to have the proper environment available upon login as `hpluser`, add `source $(HOME)/caldgemm_setenv.sh` to `/home/hpluser/.bashrc`.
+    * This script will modify your `DISPLAY` variable to enable a headless X setup. This will break SSH X-forwarding. Please refer to the [[Headless System with X Server]] for details.
 
 ## Part 3: GPU Driver
 
