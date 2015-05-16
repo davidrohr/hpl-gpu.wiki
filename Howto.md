@@ -53,7 +53,7 @@ git clone https://github.com/davidrohr/hpl-gpu.git
 <pre>source $(HOME)/caldgemm_setenv.sh</pre>
     * If one of the `ulimit` commands in the script fails, you have properly not set up `/etc/security/limits.conf` properly as explained above.
     * If you want to have the proper environment available upon login as `hpluser`, add `source $(HOME)/caldgemm_setenv.sh` to `/home/hpluser/.bashrc`.
-    * This script will modify your `DISPLAY` variable to enable a headless X setup. This will break SSH X-forwarding. Please refer to the [[Headless System with X Server]] for details.
+    * This script will modify your `DISPLAY` variable to enable a headless X setup. This will break SSH X-forwarding. Please refer to [[Headless System with X Server]] for details.
 
 ## Part 3: GPU Driver
 
@@ -65,18 +65,54 @@ In case of an AMP GPU, download the GPU driver from <http://support.amd.com/de-d
 <pre>./amd-driver-installer-14.502-150406a-182396E-Retail_End_User-x86.x86_64.run --buildpkg SuSE/SUSE132-AMD64</pre>
 * Now, we can install the driver:
 <pre>zypper install --force fglrx*.rpm</pre>
+* For AMD GPUs, we have to create a proper X-config and set a variable to allow large OpenCL buffers:
+<pre>
+aticonfig --initial --adapter=ALL
+aticonfig --set-pcs-u32=MCIL,VmClientAddressSpaceGB,512
+</pre>
+The setting in the last call should match the memory of your machine, i.e. the above line is for a server with 512 GB.
+* Now, we load the kernel module, and check whether it detected the GPUs:
+<pre>
+modprobe fglrx
+dmesg | grep fglrx
+</pre>
+The last command should show something like:
+<pre>[1437512.156586] <6>[fglrx] module loaded - fglrx 14.50.2 [Apr  6 2015] with 8 minors</pre>
 
-Edit: `/etc/X11/xdm/xdm-config`
-* Change:
+## Part 4: Headless X Setup (Optional)
+
+This step is *required* for the following cases:
+* If you want to use *CAL* as GPU backend.
+* If you want to use the `adl3 / atitweak` utility to set AMD GPU's powertune feature.
+* If you want to use the aticonfig utility to monitor GPU clocks and temperatures on AMD GPUs.
+
+A headless X Setup is a setup where the server runs an X-Server with one screen per GPU, but the user does not log into the X server but remotely via SSH. Sometimes, the X-Server handles certain GPU features, and in that case a running X server is needed, even though X itself is not used. Details can be found in the [[Headless System with X Server]] entry.
+
+For a headless X Setup, we need to perform the following actions:
+* Create a proper X Config. (We already did this while installing the GPU driver in the previous part via `aticonfig --initial --adapter=ALL`.
+* Set `xdm` as *Display Manager* and disable some security features such that a user that logs in remotely can access the X server:
+  * Edit: `/etc/X11/xdm/xdm-config`
+  * Change:
 <pre> DisplayManager._0.authorize:    false           (Set to false)
-
-Edit: `/etc/sysconfig/displaymanager`
-* Change:
+  * Edit: `/etc/sysconfig/displaymanager`
+  * Change:
 <pre>DISPLAYMANAGER="xdm"
 DISPLAYMANAGER_REMOTE_ACCESS="yes"
 DISPLAYMANAGER_ROOT_LOGIN_REMOTE="yes"
 DISPLAYMANAGER_XSERVER_TCP_PORT_6000_OPEN="yes"</pre>
 
+* Now, you can start the X server via
+<pre>rcxdm start</pre>
+and stop it with
+<pre>rcxdm stop</pre>
+* After the startup, you'll have to wait a certain time for the X server to come up. You can trace the X-log via
+<pre>tail -f /var/log/Xorg.0.log</pre>
+until you see the following lines, which indicate that the GPUs are ready (one line per GPU in the server):
+<pre>
+[1437157.875] (II) fglrx(0): Restoring Recent Mode via PCS is not supported in RANDR 1.2 capable environments
+[1437157.875] (II) fglrx(1): Restoring Recent Mode via PCS is not supported in RANDR 1.2 capable environments
+...
+</pre>
 
 * Install AMD Driver
 
