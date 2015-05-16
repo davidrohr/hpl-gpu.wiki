@@ -1,12 +1,10 @@
 # HPL-GPU and CALDGEMM How-To
 
-* caldgemm: DGEMM Library
-* hpl: Our version of hpl. It is called HPL-GPU. Based on hpl 2.0. Customized
-* adl3: Tool to set AMD powertune
-* lib: Special OpenCL library from AMD for HPL
-* tmp/amd-driver-installer-14.50.2.-1006: Special AMD Driver
-* memtest: My DMA bandwdith test
-* .bashrc: Setup file for environment
+This is a howto that explains how to setup, run, and tune CALDGEMM and HPL-GPU. CALDGEMM has four different backends to work with OpenCL, CAL, CUDA, or CPUs only. In addition, three BLAS libraries are supported: Intel MKL, AMD ACML, and GotoBLAS. The user will have to select one backend and one BLAS library.
+
+This howto will mostly cover the case the the backend is OpenCL running on AMD GPUs and where the BLAS library is Intel MKL. Some side notes will explain the necessary changes to use other backends or BLAS libraries.
+
+Many steps in this howto will be optional, or only necessary in certain cases.
 
 ## Part 1: Distribution Requirements
 
@@ -319,3 +317,25 @@ cd $HOME/hpl-gpu/bin/Generic/
 * HPL performs a verification whether the result is correct at the end.
   * IT MUST PRINT "PASSED", otherwise there was a computational error.
 
+## Part 14: Tuning
+
+In order to tune HPL-GPU performance on OpenCL, you should proceed in three steps:
+* Ensure sufficient PCI Express performance:
+  * For this purpose, CALDGEMM provides a test tool in `$HOME/caldgemm/memtest`.
+  * Compile it via:
+<pre>
+cd $HOME/caldgemm/memtest
+./build.sh
+</pre>
+  * Then, run the test command listed in `$HOME/caldgemm/memtest/cmd`:
+<pre>./mem -g -2 -c -1 -x -z -l -lh 3072 -lw 3072 -lx 20 -ly 20 -a -u</pre>
+  * The relevant line in the output is the bidirectional aggreagate (all devices) performance for the mode *Buffer / Strided*. The last column in that line, the value for MaxFlop, shows the highest possible DGEMM performance achieved by reason of the measured PCI Express bandwidth. On my system, this line looks like
+<pre>Platform 0 Device all:   Buffer/Strided   -  to GPU: 43.458 GB/s (0.222 s)  -  to Host: 52.997 GB/s (0.182 s)  -  bidir: 51.317 GB/s (0.377 s)  -  MaxFlop 13137.197</pre>
+so PCI Express does not limit the DGEMM performance as long as it is below 13 TFLOPS.
+
+* The next step is to optimize the DGEMM performance itself. This Wiki contains several entries with guidelines how to tune DGEMM performance:
+  * Section 2a) in [[HPL Tuning]] gives a rough guideline on the most important aspects and how DGEMM and HPL performance are related.
+  * The [[CALDGEMM Performance Guide for CAL and OpenCL|CALDGEMM-Performance-Optimization-Guide-(CAL---OpenCL-without-GPU_C)]] gives an overview over many CALDGEMM tuning options. However, not all of the remarks in there are relevant for the new OpenCL version with the `GPU_C` option. But is a good starting place.
+  * The [[CALDGEMM Performance Guide for OpenCL and CUDA|CALDGEMM-Performance-Optimization-Guide-(OpenCL---CUDA)]] provides guideline updates for the new GPU_C option. It supersedes the older guide for GPU_C where the guidelines differ, but it does not repeat all the basic guidelines from the older guide. In general, it is a good idea for an enthusiastic user to go through both guides to learn about the internals.
+  * For reference, the is a list of all [[CALDGEMM Command Line Options]] and a set of [[CALDGEMM dgemm_bench examples]].
+* As soon as CALDGEMM achieves good DGEMM performance, the next goal is to transfer and maintain this performance in HPL-GPU. Please refer to [[HPL Tuning]] for guidelines. 
