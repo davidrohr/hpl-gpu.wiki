@@ -114,14 +114,26 @@ until you see the following lines, which indicate that the GPUs are ready (one l
 ...
 </pre>
 
-* Install AMD Driver
+## Part 5: Install the adl3 / atitweak utility (Optional)
 
-* (Create X config file)
-<pre>aticonfig --initial --adapter=ALL</pre>
+This utility can be used to set the powertune level of AMD GPUs. It requires python and an X server. You can get it from github: <https://github.com/mjmvisser/adl3>:
+<pre>
+cd $HOME
+git clone https://github.com/mjmvisser/adl3.git
+</pre>
 
-* (Set virtual memory space for GPUs)
-<pre>aticonfig --set-pcs-u32=MCIL,VmClientAddressSpaceGB,512</pre>
-(512 GB for 512 GB system memory)
+To verify that atitweak works, with a running X server, please execute:
+<pre>$HOME/adl3/atitweak -k</pre>
+
+In order to obtain best performance in DGEMM (and hence in HPL) on AMD GPUs, you have to set powertune to raise the GPUs TDP (see [[HPL Tuning]]). Please be aware, that this could damage your hardware, because it might rise the TDP beyond the specifications of the hardware. AMD GPUs offer a certain range in which powertune can be set. Usually it is -20% to 20% or -50% to 50%. To set powertune to 50%, please run:
+
+<pre>$HOME/adl3/atitweak -p 50</pre>
+
+Please be aware that similar TDP limitations hold true for NVIDIA GPUs.
+
+## Part 6: Installing the BLAS library
+
+
 
 Login as drohr:
 <pre>
