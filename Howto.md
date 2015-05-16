@@ -282,6 +282,7 @@ HPL_CALDGEMM_BACKEND = opencl
       * Example (NBs = 1920, Memory Size 128 GB): 60 * 1920 = 115200, 115200 * 115200 * sizeof(double) = 106 168 320 000 --> 106 GB, OK for 128 GB of system memory: we use 115200
     * LOOKAHEADs: set to 2
   * Refer to [[HPL Tuning]] for documentation in the options of `HPL-GPU.conf`.
+  * If you want to configure a multi-node run, where the participating nodes are inhomogeneous, please refer to [[Heterogeneous cluster with different node types]] for documentation how to setup `node-perf.dat`for a heterogeneous cluster.
 
 ## Part 13: Run HPL-GPU
 
