@@ -314,7 +314,8 @@ cd $HOME/hpl-gpu/bin/Generic/
 ./xhpl
 </pre>
 * You can see the current performance during the run in the line that ends with "System Gflops *******", where ******* is the performance
-* The final performance is shown in the line that starts like : WC26L2C64 ................................ *******
+* The final performance is shown in the line that starts like :
+<pre>WC26L2C64 ................................ *******</pre>
 * HPL performs a verification whether the result is correct at the end.
   * IT MUST PRINT "PASSED", otherwise there was a computational error.
 
