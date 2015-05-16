@@ -8,11 +8,44 @@
 * memtest: My DMA bandwdith test
 * .bashrc: Setup file for environment
 
-## Part 1: Setup:
+## Part 1: Distribution Requirements
 
-Edit: `/etc/security/limits.conf`
+In general, CALDGEMM and HPL-GPU should work on any Linux distribution. For this Howto, we assume an OpenSuSE 13.2 setup with minimal installation as baseline.
+
+During this howto, we will need certain software from the standard OpenSuSE repository. Not all of these software packages will be required, depending on which path you follow (which BLAS library, which GPU backend, and which optional steps you need). The requirements are:
+* *gcc-c++* (For compilation)
+* *rpm-build* (For building AMD driver package)
+* *python* (For adl3/atitweak utility)
+* *gcc-fortran*, *mpc-devel*, *mpfr-devel*, *gmp-devel* (For AMD ACML)
+* *xdm* (Display manager for headless X-Server)
+* *nano* (Text editor)
+
+To just install all these packages, so you do not need to bother them it during the howto, run as root:
+<pre>zypper install gcc-c++ gcc-fortran rpm-build python xdm nano mpc-devel mpfr-devel gmp-devel</pre>
+
+We will install HPL for the user called `hpluser`. Make sure that this user exists. We will assume its home directory in `/home/hpluser`, and we assume the `$HOME` environment variable pointing to its home directory.
+
+## Part 2: Environment
+
+As a next step, we will have to set up the environment. We will setup environment variables pointing to all the software packages (these are needed by the build process), some environment variables related to GPUs and to the X server, and we set certain `ulimit` values correctly to allow large memory allocation.
+
+First, we need to create a private library path, which we use to preload libraries by putting this first in `$LD_LIBRARY_PATH`. We also need a temp directory for downloads, etc.
+<pre>mkdir $HOME/lib $HOME/tmp</pre>
+
+For allowing large memory allocations, we will have to edit the `ulimit` limits for the non-root user `hpluser`. For this, we edit `/etc/security/limits.conf`
 * Add:
 <pre>drohr            -       memlock         unlimited          (drohr is the username)</pre>
+
+## Part 3: GPU Driver
+
+In case of an AMP GPU, download the GPU driver from <http://support.amd.com/de-de/download>. For FirePro GPU cards, you need driver version *14.502.x* or newer. Download this driver to `/home/hpluser/tmp`. In the example, the driver file is called `amd-driver-installer-14.502-150406a-182396E-Retail_End_User-x86.x86_64.run`.
+* Build the proper RPM package for the SuSE distribution. You can get a list of all packages with the `--listpkg` option:
+<pre>cd $(HOME)/tmp
+./amd-driver-installer-14.502-150406a-182396E-Retail_End_User-x86.x86_64.run --listpkg</pre>
+* From the listed packages, we select select `SuSE/SUSE132-AMD64` for *OpenSuSE 13.2* and build the RPMs:
+<pre>./amd-driver-installer-14.502-150406a-182396E-Retail_End_User-x86.x86_64.run --buildpkg SuSE/SUSE132-AMD64</pre>
+* Now, we can install the driver:
+<pre>zypper install --force fglrx*.rpm</pre>
 
 Edit: `/etc/X11/xdm/xdm-config`
 * Change:
