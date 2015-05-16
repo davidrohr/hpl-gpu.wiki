@@ -157,6 +157,26 @@ patch -p0 < ../caldgemm/gotoblas_patch/gotoblas.patch
 <pre>make -j32</pre>
   * The build process should have created the library file `$HOME/GotoBLAS2/libgoto2.a`.
 * Installation of AMD ACML is even more complicated, as it requires a patch to GCC's libgomp OpenMP runtime library. Without this thread, libgomp will continously terminate and recreate threads during HPL-GPU execution resulting in very poor performance. In addition, ACML comes only with a *BLAS* interface, and we will have to compile a *CBLAS* interface seperately.
+  * Download the latest version of ACML from [here](<http://developer.amd.com/tools-and-sdks/cpu-development/amd-core-math-library-acml/>) to `$HOME/tmp`. (Currently, this is 6.1.0. Please use the Linux version for GCC / GFORTRAN.)
+  * Unpack ACML:
+<pre>
+mkdir $HOME/acml
+cd $HOME/acml
+tar -zxf ../tmp/acml-6.1.0.31-gfortran64.tgz
+</pre>
+  * Download the CBLAS interface from [www.netlib.org/blas/](<http://www.netlib.org/blas/>) to `$HOME/tmp`, unpack it and compile it:
+<pre>
+cd $HOME/tmp
+wget http://www.netlib.org/blas/blast-forum/cblas.tgz
+cd ..
+tar -zxf tmp/cblas.tgz
+cd CBLAS
+make alllib
+</pre>
+This should have created a library file `$HOME/CBLAS/lib/cblas_LINUX.a`.
+
+
+
 
 Login as drohr:
 <pre>
@@ -223,10 +243,3 @@ drohr@linux-zsrp:~/hpl/bin/Generic> ./xhpl
 * You can see the current performance during the run in the line that ends with "System Gflops *******", where ******* is the performance
 * Performance result in line: WC26L2C64 ................................ *******
 * Verification: IT MUST PRINT "PASSED", otherwise computational error
-
-
-## Part 5: Set up new system:
-
-Add user drohr on new system
-Copy /home/drohr to new system
-If username is not drohr: Change variable paths in .bashrc (from /home/drohr to /home/[new_user])
