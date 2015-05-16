@@ -23,7 +23,7 @@ to HPL-GPU's top directory, and alter the Make.Generic.Options file according to
 ----------------
 
 Before you start with HPL-GPU tuning, please ensure that your system achieves a "good" matrix multiplication performance
-in DGEMM. DGEMM is the computational hotspot of HPL, hence it dominates HPL performance. Please have a look at the CALDGEMM tuning guides ([[CALDGEMM Command Line OptionsCALDGEMM Command Line Options]], [[CALDGEMM-Performance-Optimization-Guide-(CAL---OpenCL-without-GPU_C)]], [[CALDGEMM-Performance-Optimization-Guide-(OpenCL---CUDA)]], and [[CALDGEMM dgemm_bench examples]]) in order to tune DGEMM performance. In general, it is difficult to say what "good" performance is,
+in DGEMM. DGEMM is the computational hotspot of HPL, hence it dominates HPL performance. Please have a look at the CALDGEMM tuning guides ([[CALDGEMM Command Line Options]], [[CALDGEMM-Performance-Optimization-Guide-(CAL---OpenCL-without-GPU_C)]], [[CALDGEMM-Performance-Optimization-Guide-(OpenCL---CUDA)]], and [[CALDGEMM dgemm_bench examples]]) in order to tune DGEMM performance. In general, it is difficult to say what "good" performance is,
 but usually you should achieve 75% to 80% of the system's theoretical peak performance.
 
 With the following tuning, we will try to make HPL-GPU achieve almost the same performance as the DGEMM. By construction,
