@@ -230,7 +230,15 @@ This step is only required if you want to use the CAL backend with the `-o c` op
 * Apply the patch to `libaticaldd.so` as explained in [[Catalyst Driver Patch]].
 * Copy the patched library file to `$HOME/lib`.
 
-## Part 11: Compiling CALDGEMM and HPL-GPU
+## Part 11: Installing MPI for Multi-Node runs (Optional)
+
+MPI is only required if you want to run a distributed Linpack on multiple nodes. Three MPI implementations have been tested: OpenMPI, MPICH / MVAPICH, Intel MPI. The suggested implementation is OpenMPI. If you want to use other MPI implementations, please outcomment the respective `MPdir`, `MPinc`, and `MPlib` lines in the HPL compile time configuration as explained below.
+
+For using OpenMPI, you can either install a package that comes with your distribution or compile a current version by yourself. Since the packages delivered by the distribution are usually outdated, it is suggested to compile the current version from the sources.
+* Please download the current version from [www.open-mpi.org/software](<http://www.open-mpi.org/software>). You should use version 1.8 or higher.
+* Unpack, configure and compile OpenMPI. Make sure the `$OPENMPI_PATH` environment variable points to the correct folder.
+
+## Part 12: Compiling CALDGEMM and HPL-GPU
 
 * First, we have to setup the CALDGEMM configuration files:
 <pre>
@@ -248,57 +256,65 @@ INCLUDE_CUDA                            = 0
 CONFIGURED                              = 1
 </pre>
 * Build CALDGEMM
-
-* Build CALDGEMM
-<pre>drohr@linux-zsrp:~/caldgemm> make</pre>
-
+<pre>make -j</pre>
+* Create a link to caldgemm inside HPL-GPU and prepare HPL compile time config files:
 <pre>
-drohr@linux-zsrp:~/caldgemm> cd ..
-drohr@linux-zsrp:~> cd hpl
-drohr@linux-zsrp:~/hpl> ln -s ../caldgemm
-drohr@linux-zsrp:~/hpl> cp setup/Make.Generic* .
+cd ..
+cd hpl-gpu
+ln -s ../caldgemm
+cp setup/Make.Generic Make.Generic.Options .
 </pre>
+* Edit `Make.Generic.Options` (HPL configuration file with tuning parameters)
+  * Set `HPL_CONFIG_MPI` depending on whether you compiled OpenMPI or not.
+  * You can leave `HPL_CONFIG_VERBOSE` at 3 for single-node tests. For multi-node setups it should be reduced.
+  * Select one of the backends enabled in CALDGEMM's `config_options.mak` as `HPL_CALDGEMM_BACKEND`.
+  * It should be save to leave the rest as it is. Refer to [[HPL Tuning]] for a description of the parameters.
+My config file looks like:
+<pre>
+HPL_CONFIG_MPI = 0
+HPL_CONFIG_VERBOSE = 3
+HPL_CALDGEMM_BACKEND = opencl
+</pre>
+* Now, we can compile HPL:
+<pre>./build.sh</pre>
+* Finally, we have to setup HPL's runtime configuration files `bin/Generic/HPL.dat` and `bin/Generic/HPL-GPU.conf`
+  * In `HPL.dat` set:
+    * NBs set to 1920
+    * Ns must be set in the following way: (Ns * Ns * 8) must smaller than system memory, Ns should be a multiple of NBs
+      * Example (NBs = 1920, Memory Size 128 GB): 60 * 1920 = 115200, 115200 * 115200 * sizeof(double) = 106 168 320 000 --> 106 GB, OK for 128 GB of system memory: we use 115200
+    * LOOKAHEADs: set to 2
+  * Refer to [[HPL Tuning]] for documentation in the options of `HPL-GPU.conf`.
 
-* Edit Make.Generic.Options (HPL configuration file with tuning parameters)
-* Disable HPL_CONFIG_MPI=0 in Make.Generic.Options
-<pre>drohr@linux-zsrp:~/hpl> ./build.sh</pre>
+## Part 13: Run HPL-GPU
 
-HPL Runtime Configuration is in `hpl/bin/Generic/HPL.dat`
-* In `HPL.dat` set:
- * NBs set to 1920
- * Ns set to: (Ns * Ns * 8) must smaller than system memory, Ns should be multiple of NBs
-   * Example: 60 * 1920 = 115200, 115200 * 115200 * 8 = 106 168 320 000 --> 106 GB, OK for 128 GB of system memory, use 115200
- * LOOKAHEADs: set to 2
+Before we run HPL-GPU, we might want to perform two optional steps:
 
-
-## Part 2: Set Powertune
-
-Login as root:
-
-* (start x server)
+1. Set Powertune
+  * Start the X server (as root)
 <pre>rcxdm start</pre>
-* wait for 10 seconds
-<pre>/home/drohr/adl3/atitweak -p 30</pre>
-(Will increase TDP by 30%, can set between 0 and 50)
+  * Wait for some time for X to come up (see above).
+  * Set powertune:
+<pre>/home/hpluser/adl3/atitweak -p 20</pre>
+(Will increase TDP by 20%, can set between 0 and 50)
+  * Stop X server again (HPL-GPU runs faster if X is shut down)
 <pre>rcxdm stop</pre>
 
-
-## Optional Part 3: Monitor GPU Temperature and Clocks:
-
-(You cannot start monitoring, while HPL is running!)
-Login as root
+2. Monitor GPU Temperature and Clocks:
+* The X-server must run for using the aticonfig utility
+  * (Be aware: You cannot start X, while HPL is running!)
 <pre>
 rcxdm start
-while true; do clear && aticonfig --odgc --odgt --adapter=ALL && sleep 2; done
 </pre>
+* Execute the following command in a second shell, to minitor GPU parameters:
+<pre>while true; do clear && aticonfig --odgc --odgt --adapter=ALL && sleep 2; done</pre>
 
-## Part 4: Run
-
-Login as drohr
+Finally, everything is ready to start your HPL-GPU run:
 <pre>
-drohr@linux-zsrp:~> cd hpl/bin/Generic/
-drohr@linux-zsrp:~/hpl/bin/Generic> ./xhpl
+cd $HOME/hpl-gpu/bin/Generic/
+./xhpl
 </pre>
 * You can see the current performance during the run in the line that ends with "System Gflops *******", where ******* is the performance
-* Performance result in line: WC26L2C64 ................................ *******
-* Verification: IT MUST PRINT "PASSED", otherwise computational error
+* The final performance is shown in the line that starts like : WC26L2C64 ................................ *******
+* HPL performs a verification whether the result is correct at the end.
+  * IT MUST PRINT "PASSED", otherwise there was a computational error.
+
