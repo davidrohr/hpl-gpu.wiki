@@ -224,7 +224,13 @@ This part is optional and only required if you want to enable ADL support in CAL
   * In CALDGEMM, outcommend `#define _NO_ADL` in `caldgemm_config.h`.
   * In HPL-GPU, enable the `HPL_DEFS     += -DHPL_GPU_TEMPERATURE_THRESHOLD=92.` option in the HPL-GPU compile time configuration file. (See [[HPL Tuning]].)
 
-## Part 10: Compiling CALDGEMM and HPL-GPU
+## Part 10: Apply AMD CAL binary driver patch (Optional)
+
+This step is only required if you want to use the CAL backend with the `-o c` option. (See [[CALDGEMM Command Line Options]] for a list of options.) Essentially, this means if you are working on a system with AMD processors. Be aware that this patch is only available for some older AMD GPU driver versions. For current GPUs, the OpenCL backend is favored, which does not require such a binary patch.
+* Apply the patch to `libaticaldd.so` as explained in [[Catalyst Driver Patch]].
+* Copy the patched library file to `$HOME/lib`.
+
+## Part 11: Compiling CALDGEMM and HPL-GPU
 
 * First, we have to setup the CALDGEMM configuration files:
 <pre>
