@@ -174,21 +174,74 @@ cd CBLAS
 make alllib
 </pre>
 This should have created a library file `$HOME/CBLAS/lib/cblas_LINUX.a`.
-
-
-
-
-Login as drohr:
+  * In the next step, we will create a patched GCC `libgomp`. We will download the GCC sources, apply the patch that comes will caldgemm, and compile `libgomp` only. Then, we copy the patched `libgomp.so` file to `$HOME/lib` where it gets precedence in `$LD_LIBRARY_PATH` over the system library.
+    * Download the gcc sources that match your system gcc (you can obtain the version via `gcc --version`) from a mirror at [gcc.gnu.org](<https://gcc.gnu.org/>). In my case, I use the *gwdg.de* mirror and download version *4.8.3*:
 <pre>
-drohr@linux-zsrp:~> cd caldgemm/
-drohr@linux-zsrp:~/caldgemm> cd amd_dgemm_hawai
-drohr@linux-zsrp:~/caldgemm/amd_dgemm_hawai> make (build AMD DGEMM kernel)
-drohr@linux-zsrp:~/caldgemm/amd_dgemm_hawai> cd ..
-drohr@linux-zsrp:~/caldgemm> cp config_options.sample config_options.mak
-drohr@linux-zsrp:~/caldgemm> cp caldgemm_config.sample caldgemm_config.h
+cd $HOME/tmp
+wget ftp://ftp.gwdg.de/pub/misc/gcc/releases/gcc-4.8.3/gcc-4.8.3.tar.gz
 </pre>
+    * Next step is to unpack the sources and apply the patch:
+<pre>
+cd gcc-4.8.3
+patch -p0 < $HOME/caldgemm/gcc_patch/libgomp.patch
+</pre>
+Due to possible changes to libgomp, the patch will not work out of the box for all GCC versions. Fortunately, changes to the thread creation part in team.c are quite rare, such that the patch actually usually just works - and if not, it can be adapted easily.
+    * We have to configure gcc (the entire gcc, not libgomp seperately) and compile all relevant parts for libgomp:
+<pre>
+./configure --disable-multilib --disable-bootstrap
+make all-target-libgomp -j32
+</pre>
+This should have created the library file `libgomp/.libs/libgomp.so` in the respective architecture directory. (In my case `/home/hpluser/tmp/gcc-4.8.3/x86_64-unknown-linux-gnu/libgomp/.libs/libgomp.so`.) As last step, we have to copy the library files to the library directory:
+<pre>cp /home/hpluser/tmp/gcc-4.8.3/x86_64-unknown-linux-gnu/libgomp/.libs/libgomp.so* $HOME/lib</pre>
 
-* Edit `config_options.mak`: Enable OpenCL, Disable CAL and CUDA, CONFIGURED=1
+## Part 7: Installing the SDK for the GPU Backend
+
+If you do not want to use the CPU backend of CALDGEMM (which you probably do not want, because you want to run HPL-GPU on GPUs), you have to install at lease one of the following SDKs.
+
+* Installation of AMD OpenCL SDK: The OpenCL development toolkit of AMD is called AMD APP SDK, and it is available [here](<http://developer.amd.com/tools-and-sdks/opencl-zone/amd-accelerated-parallel-processing-app-sdk/>). Please install the most current version (currently 2.9.1) to the path indicated by `$AMDAPPSDKROOT` in your environment ([caldgemm_setenv.sh.sample](<https://github.com/davidrohr/caldgemm/blob/master/environment/caldgemm_setenv.sh.sample>)).
+
+* Installation of AMD CAL: AMD CAL is deprecated and the CAL headers are no longer included in the AMD APP SDK. The suggested method is to install the current APP SDK first (as detailed above for AMD OpenCL). Then, fetch an older version of the AMD APP SDK or AMD Stream SDK that still contains the CAL headers, and extract these headers to `$AMDAPPSDKROOT/include/CAL`.
+
+* Installation of CUDA: To use NVIDIA CUDA you need to install the NVIDIA kernel module and the NVIDIA CUDA SDK. You can find packages for most distributions at [developer.nvidia.com/cuda-downloads](<https://developer.nvidia.com/cuda-downloads>).
+
+## Part 8: Installing 3rd party OpenCL DGEMM kernel libraries (Optional)
+
+To obtain best performance with the OpenCL backend, you need a 3rd party library with an optimized DGEMM kernel for your particular GPU. These libraries are usually provided as binary files from the vendor.
+
+To obtain the kernels for AMD Tahiti and AMD Hawaii family GPUs, please download the library here: MISSING!!!
+
+In certain cases, a special OpenCL runtime is also required to run this kernel. This special OpenCL runtime should come with the library.
+
+Please download the library and unpack all contained files to `$HOME/lib`.
+
+##Part 9: Install AMD Display Library (ADL) (Optional)
+
+This part is optional and only required if you want to enable ADL support in CALDGEMM and / or HPL-GPU. With ADL support, a monitoring of GPU temperatures is possible.
+
+* Download the SDK from the [AMD Website](<http://developer.amd.com/tools-and-sdks/graphics-development/display-library-adl-sdk/>).
+* Unpack it to `$HOME/ADL`.
+* In the following steps, you will have to modify the caldgemm and HPL configuration files:
+  * In CALDGEMM, outcommend `#define _NO_ADL` in `caldgemm_config.h`.
+  * In HPL-GPU, enable the `HPL_DEFS     += -DHPL_GPU_TEMPERATURE_THRESHOLD=92.` option in the HPL-GPU compile time configuration file. (See [[HPL Tuning]].)
+
+## Part 10: Compiling CALDGEMM and HPL-GPU
+
+* First, we have to setup the CALDGEMM configuration files:
+<pre>
+cd $HOME/caldgemm
+cp config_options.sample config_options.mak
+cp caldgemm_config.sample caldgemm_config.h
+</pre>
+  * Usually, you can leave caldgemm_config.h as is. You will only need to edit this file if you use the CAL backend. In that case, refer to the documentation in [[HPL Tuning]].
+  * Please edit `config_options.mak`, enable the GPU backend(s) you want to support, choose the BLAS backend, and set `CONFIGURED` to one. In my case, this yields the following settings:
+<pre>
+BLAS_BACKEND                            = MKL
+INCLUDE_OPENCL                          = 1
+INCLUDE_CAL                             = 0
+INCLUDE_CUDA                            = 0
+CONFIGURED                              = 1
+</pre>
+* Build CALDGEMM
 
 * Build CALDGEMM
 <pre>drohr@linux-zsrp:~/caldgemm> make</pre>
