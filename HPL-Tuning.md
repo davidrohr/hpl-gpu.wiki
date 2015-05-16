@@ -2,22 +2,16 @@
 # 1) Introduction
 ---------------
 
-This file is meant as a brief tutorial how to tune HPL-GPU for the respectife system where it shall run and for the
-respective purpose. HPL-GPU works in combination with CALDGEMM. HPL-GPU and CALDGEMM are free software licensed
-under a combination of GPL, LGPL and BSD license. You can obtain the most recent versions from:
-http://code.compeng.uni-frankfurt.de/projects/hpl and http://code.compeng.uni-frankfurt.de/projects/caldgemm. CALDGEMM
-comes with a README file that explains all its various options briefly. For a reference to CALDGEMM options, please
-refer to this CALDGEMM readme. HPL-GPU adds various additional parameters on top of the standard HPL parameters. For a
-reference to the standard HPL parameters and how to tune them, see: http://code.compeng.uni-frankfurt.de/projects/hpl.
+This wiki is meant as a brief tutorial how to tune HPL-GPU for the respectife system where it shall run and for the respective purpose. HPL-GPU works in combination with CALDGEMM. HPL-GPU and CALDGEMM are free software licensed under a combination of GPL, LGPL and BSD license. You can obtain the most recent versions from: http://code.compeng.uni-frankfurt.de/projects/hpl and http://code.compeng.uni-frankfurt.de/projects/caldgemm. [[CALDGEMM Command Line Options]] explains all its various options briefly. For a reference to CALDGEMM options, please refer to [[CALDGEMM Command Line OptionsCALDGEMM Command Line Options]], [[CALDGEMM-Performance-Optimization-Guide-(CAL---OpenCL-without-GPU_C)]], [[CALDGEMM-Performance-Optimization-Guide-(OpenCL---CUDA)]], and [[CALDGEMM dgemm_bench examples]. HPL-GPU adds various additional parameters on top of the standard HPL parameters. For a reference to the standard HPL parameters and how to tune them, see: http://www.netlib.org/benchmark/hpl/tuning.html.
 In certain cases HPL-GPU behaves differently from standard HPL tuning and also from standalone CALDGEMM case. In that
-case, the best settings are explained in this document. Therefore, this document superseeds the CALDGEMM readme and
-standard HPL tuning guide. All new HPL-GPU config options are described in the setup/readme file.
+case, the best settings are explained in this document. Therefore, this document supersedes the CALDGEMM tuning guides in this wiki and
+standard HPL tuning guide. All new HPL-GPU compile time config options are described in [[HPL Compile Time Options]].
 
 HPL-GPU comes with a new "Generic" HPL-Configuration file. The old "standard" HPL configurations files for several
 systems are still provided but mostly for reference. The generic configuration is split in two files: The generic
 Make file and the generic Options file. In principle, you do not need to alter the Make file, which contains mostly
 paths to headers and libraries and default settings which do not need to be changed. All the paths are controlled via
-environement variables as explained in HPL-GPU's README file. All relevant settings are controlled via the generic
+environement variables as explained [[HPL Compile Time Options]]. All relevant settings are controlled via the generic
 Options file. In order to use this generic configuration, please copy the two generic files from the setup directory
 to HPL-GPU's top directory, and alter the Make.Generic.Options file according to this document.
 
@@ -29,8 +23,7 @@ to HPL-GPU's top directory, and alter the Make.Generic.Options file according to
 ----------------
 
 Before you start with HPL-GPU tuning, please ensure that your system achieves a "good" matrix multiplication performance
-in DGEMM. DGEMM is the computational hotspot of HPL, hence it dominates HPL performance. Please have a look at the
-CALDGEMM readme file in order to tune DGEMM performance. In general, it is difficult to say what "good" performance is,
+in DGEMM. DGEMM is the computational hotspot of HPL, hence it dominates HPL performance. Please have a look at the CALDGEMM tuning guides ([[CALDGEMM Command Line OptionsCALDGEMM Command Line Options]], [[CALDGEMM-Performance-Optimization-Guide-(CAL---OpenCL-without-GPU_C)]], [[CALDGEMM-Performance-Optimization-Guide-(OpenCL---CUDA)]], and [[CALDGEMM dgemm_bench examples]) in order to tune DGEMM performance. In general, it is difficult to say what "good" performance is,
 but usually you should achieve 75% to 80% of the system's theoretical peak performance.
 
 With the following tuning, we will try to make HPL-GPU achieve almost the same performance as the DGEMM. By construction,
