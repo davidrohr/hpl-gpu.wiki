@@ -38,7 +38,8 @@ As a next step, we will have to set up the environment. This refers to hardware 
 
 * For allowing large memory allocations, we will have to edit the `ulimit` limits for the non-root user `hpluser`. For this, we edit `/etc/security/limits.conf`
   * Add:
-<pre>drohr            -       memlock         unlimited          (drohr is the username)</pre>
+<pre>hpluser          -       memlock         unlimited</pre>
+    * (drohr is the username)
 
 * Next, we download the HPL-GPU and CALDGEMM software (because they contain some scripts required here). You can either install the latest release (by cloning the respective tag from the git repository, or by downloading the file) or you can check out the current `master` branch, for the very newest version. The `master` branch in the repository should usually be stable, while the `test` branch is used for development.
   * Downloading the files of the latest release: In this case please unpack the files to $(HOME) and create symlinks `$HOME/caldgemm` and `$HOME/hpl-gpu` pointing to the versioned directories.
