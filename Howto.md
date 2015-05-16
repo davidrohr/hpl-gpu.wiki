@@ -133,7 +133,30 @@ Please be aware that similar TDP limitations hold true for NVIDIA GPUs.
 
 ## Part 6: Installing the BLAS library
 
+CALDGEMM and HPL-GPU support three BLAS libraries: [Intel MKL](<https://software.intel.com/en-us/intel-mkl>), [AMD ACML](<http://developer.amd.com/tools-and-sdks/cpu-development/amd-core-math-library-acml/>), and [GotoBLAS2](<https://www.tacc.utexas.edu/research-development/tacc-software/gotoblas2>). Other BLAS libraries might be supported but are not tested. Given the fact, that certain patches are required for GotoBLAS and ACML, it is likely that other BLAS libraries will require similar patches as well, to work with CALDGEMM and HPL-GPU at full performance.
 
+In general, this Wiki assumes usage of the Intel MKL library, but this part will explain the setup of all three libraries. In the later parts, you will have to select the proper one if you are not using MKL.
+
+* Installation of *Intel MKL* works quite out of the box. Just install it as provided from Intel and make sure the environment paths are set correctly. ([caldgemm_setenv.sh.sample](<https://github.com/davidrohr/caldgemm/blob/master/environment/caldgemm_setenv.sh.sample>) assumes an installation in `$HOME/intel`.) Two paths are relevant:
+  * `$MKL_PATH`: This should point to the actual MKL directory.
+  * `$ICC_PATH`: The MKL library requires the Intel OpenMP runtime library. If the Intel Compiler (*ICC*) is installed, it brings the OpenMP runtime with it. In that case, `$ICC_PATH` can point to the *ICC* directory. If ICC is not installed, the MKL brings a redistributable version of the OpenMP runtime with it.
+* Installation of *GotoBLAS* is slightly more complicated. CALDGEMM requires a patch to be applied to GotoBLAS in order to reserve CPU cores for GPU related task.
+  * Download the latest GotoBLAS (1.13) from [here](<https://www.tacc.utexas.edu/research-development/tacc-software/gotoblas2>) to `$HOME/tmp`.
+  * Unpack it to `$HOME/GotoBLAS2`:
+<pre>
+cd $HOME
+tar -zxf tmp/GotoBLAS2-1.13.tar.gz
+</pre>
+  * Apply the GotoBLAS patch from CALDGEMM:
+<pre>
+cd GotoBLAS2
+patch -p0 < ../caldgemm/gotoblas_patch/gotoblas.patch
+</pre>
+  * You may want to edit `Makefile.rule` and set *TARGET* to your CPU architecture (like *NEHALEM* or *BARCELONA*).
+  * Compile GotoBLAS:
+<pre>make -j32</pre>
+  * The build process should have created the library file `$HOME/GotoBLAS2/libgoto2.a`.
+* Installation of AMD ACML is even more complicated, as it requires a patch to GCC's libgomp OpenMP runtime library. Without this thread, libgomp will continously terminate and recreate threads during HPL-GPU execution resulting in very poor performance. In addition, ACML comes only with a *BLAS* interface, and we will have to compile a *CBLAS* interface seperately.
 
 Login as drohr:
 <pre>
