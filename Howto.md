@@ -25,9 +25,15 @@ We will install HPL for the user called `hpluser`. Make sure that this user exis
 
 ## Part 2: Environment
 
-As a next step, we will have to set up the environment. We will setup environment variables pointing to all the software packages (these are needed by the build process), some environment variables related to GPUs and to the X server, and we set certain `ulimit` values correctly to allow large memory allocation.
+As a next step, we will have to set up the environment. This refers to hardware and software environment. We will setup environment variables pointing to all the software packages (these are needed by the build process), some environment variables related to GPUs and to the X server, and we set certain `ulimit` values correctly to allow large memory allocation.
 
-* First, we need to create a private library path, which we use to preload libraries by putting this first in `$LD_LIBRARY_PATH`. We also need a temp directory for downloads, etc.
+* If you have an Intel CPU, you should disable HyperThreading in the BIOS before running CALDGEMM or HPL-GPU. Otherwise, the thread-pinning routinges might get confused.
+
+* CALDGEMM and HPL-GPU rely on anonymous huge pages for huge pages allocation.
+  * Please make sure that "Transparent Hugepage Support" in the Linux kernel is enabled and the policy defaults to always (available as from 2.6.28).
+  * For older Linux kernels, there is also a deprecated option in CALDGEMM to provide huga page allocation. In order to use this, please enable `#define USE_OLD_HUGE_MALLOC` in `caldgemm_config.h` (see below).
+
+* For the environment variables, we need to create a private library path, which we use to preload libraries by putting this first in `$LD_LIBRARY_PATH`. We also need a temp directory for downloads, etc.
 <pre>mkdir $HOME/lib $HOME/tmp</pre>
 
 * For allowing large memory allocations, we will have to edit the `ulimit` limits for the non-root user `hpluser`. For this, we edit `/etc/security/limits.conf`
