@@ -252,7 +252,7 @@ HPL-GPU requires the Intel Threading Building blocks. There are three methods to
 cd $HOME/hpl-gpu/include
 ln -s $INTELPATH/tbb/include/tbb
 cd ../lib
-for i in `ls $INTELPATH/tbb/lib/intel64/gcc4.4`; do ln -s $INTELPATH/tbb/lib/intel64/gcc4.4/$i; done
+for i in `ls $INTELPATH/tbb/lib/intel64/gcc4.4/libtbb*`; do ln -s $INTELPATH/tbb/lib/intel64/gcc4.4/$i; done
 </pre>
 * If you do neither provide the `$TBB_PATH` variables nor the symbolic links, the build system will automatically download and compile TBB.
 ## Part 13: Compiling CALDGEMM and HPL-GPU
