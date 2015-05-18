@@ -243,7 +243,19 @@ For using OpenMPI, you can either install a package that comes with your distrib
 * Please download the current version from [www.open-mpi.org/software](<http://www.open-mpi.org/software>). You should use version 1.8 or higher.
 * Unpack, configure and compile OpenMPI. Make sure the `$OPENMPI_PATH` environment variable points to the correct folder.
 
-## Part 12: Compiling CALDGEMM and HPL-GPU
+## Part 12: Intel Threading Building Blocks (TBB) (Optional)
+
+HPL-GPU requires the Intel Threading Building blocks. There are three methods to provide this library:
+* You can provide a `$TBB_PATH` environment variable. HPL-GPU will then automatically search for the TBB headers in `$TBB_PATH/include/tbb` and for the shared object files in `$TBB_PATH/lib/intel64`.
+* You can create symbolic links in `$HOME/hpl-gpu/include` and `$HOME/hpl-gpu/lib` to tbb. For instance, in case you use the TBB library that comes with Intel MKL, you can create the links in the following way:
+<pre>
+cd $HOME/hpl-gpu/include
+ln -s $INTELPATH/tbb/include/tbb
+cd ../lib
+for i in `ls $INTELPATH/tbb/lib/intel64/gcc4.4`; do ln -s $INTELPATH/tbb/lib/intel64/gcc4.4/$i; done
+</pre>
+* If you do neither provide the `$TBB_PATH` variables nor the symbolic links, the build system will automatically download and compile TBB.
+## Part 13: Compiling CALDGEMM and HPL-GPU
 
 * First, we have to setup the CALDGEMM configuration files:
 <pre>
@@ -291,7 +303,7 @@ HPL_CALDGEMM_BACKEND = opencl
   * Refer to [[HPL Tuning]] for documentation in the options of `HPL-GPU.conf`.
   * If you want to configure a multi-node run, where the participating nodes are inhomogeneous, please refer to [[Heterogeneous cluster with different node types]] for documentation how to setup `node-perf.dat`for a heterogeneous cluster.
 
-## Part 13: Run HPL-GPU
+## Part 14: Run HPL-GPU
 
 Before we run HPL-GPU, we might want to perform two optional steps:
 
@@ -325,7 +337,7 @@ cd $HOME/hpl-gpu/bin/Generic/
 * HPL performs a verification whether the result is correct at the end.
   * IT MUST PRINT "PASSED", otherwise there was a computational error.
 
-## Part 14: Tuning
+## Part 15: Tuning
 
 In order to tune HPL-GPU performance on OpenCL, you should proceed in three steps:
 * Ensure sufficient PCI Express performance:
