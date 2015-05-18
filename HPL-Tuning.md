@@ -7,13 +7,25 @@ In certain cases HPL-GPU behaves differently from standard HPL tuning and also f
 case, the best settings are explained in this document. Therefore, this document supersedes the CALDGEMM tuning guides in this wiki and
 standard HPL tuning guide. All new HPL-GPU compile time config options are described in [[HPL Compile Time Options]].
 
-HPL-GPU comes with a new "Generic" HPL-Configuration file. The old "standard" HPL configurations files for several
-systems are still provided but mostly for reference. The generic configuration is split in two files: The generic
-Make file and the generic Options file. In principle, you do not need to alter the Make file, which contains mostly
-paths to headers and libraries and default settings which do not need to be changed. All the paths are controlled via
-environement variables as explained [[HPL Compile Time Options]]. All relevant settings are controlled via the generic
-Options file. In order to use this generic configuration, please copy the two generic files from the setup directory
-to HPL-GPU's top directory, and alter the Make.Generic.Options file according to this document.
+* HPL-GPU comes with a new "Generic" HPL-Configuration. The old "standard" HPL configurations files for several systems are still provided but mostly for reference. The configuration of HPL-GPU can be performed at four different layers:
+  1. Traditional Compile Time Defines as in the standard HPL.
+  2. Static Generic Configuration via the Compile-Time Generic Configuration File.
+  3. Runtime Generic Configuration via the Run-Time Generic Configuration File.
+  4. Runtime Generic Configuration via Environment Variables.
+* All layers can be mixed. In principle, the lowermost compile time define layer allows to perform all possible settings but is quite inconvenient. Most options are now accessible via the Generic Configuration. The The higher levels configure the settings on top of each other overriding settings of each lower level.
+* For all the CALDGEMM related options there are again two configuration styles:
+  * Traditional configuration via compile time defines.
+  * Generic CALDGEMM configuration via command line passing based on the same options provided by DGEMM bench.
+* For greater compatibility, the second option is favored.
+
+* All compile time defines for the traditional configuration are listed in [[HPL Compile Time Options]].
+It is strongly suggested, to use a combination of compile-time and runtime generic configuration. The generic configuration consists of three configuration files:
+  * [Make.Generic](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic>): Backend for Generic Configuraiton options (It uses the tradidional configuration interface. Usually, this file should not be touched. It contains mostly paths to headers and libraries and default settings which do not need to be changed. All the paths are controlled via environement variables as explained in the installation [[Howto]]. All options should be set via the other two files. Modifications to this file are only required if you want to apply compile time defines not accessible via the generic configuration, or if you need to change some paths or compiler / linker flags).
+  * [Make.Generic.Options](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic.Options>): Static Generic Configuration file (This file provides all generic configuration options that must be made at compile time, e.g. whether to link to an MPI library. More generic configuration options exist (as listed in [Make.Generic.Options_OldInterface](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic.Options_OldInterface>) for the traditional interface and in [Make.Generic.Options_StaticConfig](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic.Options_StaticConfig>) for the new CALDGEMM Generic configuration), but it is suggested to set these settings at runtime instead of compile time.
+  * [HPL-GPU.conf](<https://github.com/davidrohr/hpl-gpu/blob/master/testing/ptest/HPL-GPU.conf>): The runtime generic configuration file (Allows to set most parameters at runtime).
+* The generic configuration options via environment variables allows to override settings in HPL-GPU.conf via environment variables. The parameter names are identical to those in HPL-GPU.conf. If an environment variable with such a name is found, it has precedence over the setting in HPL-GPU.conf.
+
+In order to use this generic configuration, please copy the two generic files from the setup directory to HPL-GPU's top directory, and alter the Make.Generic.Options file according to this document. The build process will automatically bring the runtime configuration file HPL-GPU.conf in place with the programm binary (in `bin/generic/HPL-GPU.conf`).
 
 ---------
 # 2) Tuning
