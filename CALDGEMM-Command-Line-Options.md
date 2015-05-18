@@ -262,122 +262,122 @@ Dynamic CPU / GPU scheduling. Do not use only the fixed ratio specified by -j bu
 workload scheduling. This includes work-stealing, etc. The value provided by -j is the basis for the
 scheduling.
 
-* `-M` (default: disabled)
+* `-M` (default: disabled) (`Config->ThirdPhaseDynamicRuns`)
 
 Disable third phase in dynamic scheduling
 
-* `-N` (default: disabled)
+* `-N` (default: disabled) (`Config->SecondPhaseDynamicRuns`)
 
 Disable second phase in dynamic scheduling
 
-* `-rr` (default: disabled) (HPL-GPU Setting)
+* `-rr` (default: disabled) (HPL-GPU Setting) (`Config->RereserveLinpackCPU`)
 
 Rereserve Linpack CPU: HPL-GPU requires one GPU core for the broadcast. This core is not available for
 CPU DGEMM. CALDGEMM can estimate the broadcast time and then try split the DGEMM in two parts. One part
 in parallel to the broadcast with one core less, and then a second part after the broadcast with all
 cores. Makes sense when you are not GPU dominated and when you do not have too many cpu cores.
 
-* `-p` (default: disabled)
+* `-p` (default: disabled) (`Config->MemPolicy`)
 
 Interleaving Memory Policy. Gotoblas usually activates memory interleaving. This leads to a problem with
 the CAL library. Interleaving should be activated after memory for the CAL library is allocated. Thus
 it is recommended to disable interleaving in GotoBLAS (apply the patch provided with caldgemm and
 set NO_MEMINTERLEAVE in GotoBLAS Make.rule) and use -p.
 
-* `-u` (default: disabled)
+* `-u` (default: disabled) (`Config->DumpMatrix`)
 
 Dump Test Matrix.
 Used for internal testing only.
 
-* `-1` (default: disabled)
+* `-1` (default: disabled) (`dgemm_bench` specific)
 
 Transpose A Matrix. Provide a transposed input A matrix.
 
-* `-2` (default: disabled)
+* `-2` (default: disabled) (`dgemm_bench` specific)
 
 Transpose B Matrix. Provide a transposed input B matrix.
 
-* `-3` (default: disabled)
+* `-3` (default: disabled) (`dgemm_bench` specific)
 
 Set alpha parameter to 1.0 to test optimized kernel.
 
-* `-#` (default: disabled)
+* `-#` (default: disabled) (`dgemm_bench` specific)
 
 Set beta parameter to 0.0 to test optimized memcpy.
 
-* `-5` (default: disabled)
+* `-5` (default: disabled) (`dgemm_bench` specific)
 
 Quiet Benchmark mode (different from quiet caldgemm mode -q). This suppresses output of dgemm_bench.
 Output of caldgemm is not suppressed. See -q for this.
 
-* `-6 <int>` (default: not used)
+* `-6 <int>` (default: not used) (`dgemm_bench` specific)
 
 Set m=n = value * tile-size (-h)
 
-* `-4 <int>` (default: not used)
+* `-4 <int>` (default: not used) (`dgemm_bench` specific)
 
 Set m=n to the closest multiple of tile-size (-h) to value
 
-* `-7` (default: disabled)
+* `-7` (default: disabled) (`dgemm_bench` specific)
 
 Verfication for large matrices. Compared to -e this does not require the matrix to be copied. However,
 the output is less elaborated and it only tells you whether the DGEMM succeeded.
 
-* `-8` (default: initial run enabled)
+* `-8` (default: initial run enabled) (`dgemm_bench` specific)
 
 No initial run to negate cache effects. The first run is usually slower as the kernel must be copied
 to GPU, etc. Thus, for benchmarks, an initial run is performed before the actual benchmark run is
 started. The -8 option ommits this initial run. The initial run is automatically deactivated if the
 -d option or some other are given. This option is primarily used for debugging.
 
-* `-9` (default: disabled)
+* `-9` (default: disabled) (`Config->TabularTiming`)
 
 Output a table with timing information
 
-* `-0` (default: disabled) (CAL Runtime only)
+* `-0` (default: disabled) (CAL Runtime only) (`Config->DivideToGPU`)
 
 Write the output of divideBuffers-function directly to GPU instead of a seperate DMA transfer. This
 option turned out to not perform well. Better leave it deactivated.
 
-* `-A` (default: disabled)
+* `-A` (default: disabled) (`Config->AsyncDMA`)
 
 Do the DMA transfer to GPU asynchronously. If you are not debugging, always enable this.
 
-* `-L` (default: disabled)
+* `-L` (default: disabled) (`dgemm_bench` specific)
 
 Memory Organisation like in HPL (LINPACK). Do not pack the A, B, C matrices together but use a
 memory organisation like in HPL where the matrices are stored kind of interleaved.
 
-* `-C` (default: disabled)
+* `-C` (default: disabled) (`dgemm_bench` specific)
 
 Call fake LINPACK callback functions. This is used to test the HPL callback implementation.
 For internal testing only.
 
-* `-Ca <int>` (default: 0) (HPL-GPU Setting)
+* `-Ca <int>` (default: 0) (HPL-GPU Setting) )`Config->AlternateLookahead`)
 
 Set alternate lookahead threshold. Alternate lookahead mode will be used as soon as matrix_n (the
 HPL-GPU value matrix_n becomes smaller than <int>.
 
-* `-P <int>` (default: not used)
+* `-P <int>` (default: not used) (`dgemm_bench` specific)
 
 LDA=LDB=LDC = val for HPL like memory. Forces the leading dimension of the matrices to a specific value.
 If not set the leading dimensions are chosen such that each row starts at a new cache line.
 
-* `-T` (default: disabled)
+* `-T` (default: disabled) (`dgemm_bench` specific)
 
 Allocate Memory using Huge Tables. Turned out not to perform well for some reasons. Better leave it 
 deactivated. To activate this feature shared memory segments with huge tables must be provided.
 
-* `-B` (default: disabled) (CAL Runtime only)
+* `-B` (default: disabled) (CAL Runtime only) (`Config->KeepBuffersMapped`)
 
 Keep DMA Buffers mapped during kernel execution. The Driver Hack is needed for this option. It is
 only relevant when using "-o c" which, however, is the default value.
 
-* `-x <file>` (default: not used)
+* `-x <file>` (default: not used) (`dgemm_bench` specific)
 
 Load Matrix from file.
 
-* `-- <int>` (default: disabled)
+* `-- <int>` (default: disabled) (`dgemm_bench` specific)
 
 Run a torture test with n iterations. The torture test will automatically set "-A -B -p -z -g"
 If will use m and n of 86016. If you do not have sufficient memory available you can override
@@ -386,27 +386,31 @@ a GPU only torture test is started. Using the standard option you can run combin
 tests. E.g. a combined torture test with reduced matrix size can be started by:
 -- 10 -m 40960 -n 40960 -c -l -se;
 
-* `-t <int>` (default: 0)
+* `-t <int>` (default: 0) (`Config->PinCPU`)
 
 Pin GPU thread to core n. The core which is closest to the GPU should be chosen. Mostly 0.
 The additional merge threads will use the next possible core then. E.g. running with 1 merge threads
 and -1 6 will use cores 6 and 7.
 
-* `-ts` (default: disabled)
+* `-ts` (default: disabled) (`Config->ShowThreadPinning`)
 
 Visualize the Thread affinities.
 
-* `-tr <int>` (default: -2)
+* `-tc` (default: disable) (`Config->ShowConfig`)
+
+Print full CALDGEMM config settings at startup.
+
+* `-tr <int>` (default: -2) ('Config->PinDeviceRuntimeThreads')
 
 Pin the GPU device runtime threads to CPU core <int>. Use -2 to use the same core as the CALDGEMM main
 thread. This is the default, as this frees the other cores for concurrent DGEMM execution. Set to -1 to
 allow the device runtime to utilize all CPU cores (which is the default of the device runtimes).
 
-* `-K  <int>` (default: none)
+* `-K  <int>` (default: none) (`Config->PinMainThread`)
 
 Pin GPU main thread for DMA handling to core <int>
 
-* `-Gx <int>` (default: not used)
+* `-Gx <int>` (default: not used) (`Config->GPUMapping`)
 
 Use CPU cored given for GPU x. The merge threads will use the next cores, ie -G1 12 will do dividebuffer
 for GPU 1 on core 12 (if -X) used and mergebuffers on 13 and following. Multiple GPUs assigned to the
@@ -414,22 +418,22 @@ same core are automatically grouped correctly. Use multiple times for multiple G
 In order to use multiple cores for DivideBuffer, you have to enable the multithreaded DivideBuffer
 Option (-Z)!
 
-* `-Ux <int>` (default: -1 = auto, see -Gx)
+* `-Ux <int>` (default: -1 = auto, see -Gx) (`Config->PostprocessMapping`)
 
 Pin CPU postprocessing threads of GPU x to CPU core <int>, -1 = default mapping
 If -Ux and -Gx differ, postprocessing for GPU x happens on core Ux, other tasks happen on core Gx. (See -Gx)
 
-* `-UAx <int>` (default: -1 = no special pinning)
+* `-UAx <int>` (default: -1 = no special pinning) (`Config->AllocMapping`)
 
 Allocate memory for host buffers for GPU x on CPU die <int>, -1 = default mapping
 In grouped DMA mode (see -[) this also defines the cpu core for the host thread responsible for GPU x.
 
-* `-UBx <int>` (default: none)
+* `-UBx <int>` (default: none) (`Config->DMAMapping`)
 
 Set DMA Mapping for GPU x, i.e. the CPU thread responsible for GPU x in parallel DMA mode (See -*) will run
 on core UBx.
 
-* `-V <int>` (default: automatic)
+* `-V <int>` (default: automatic) (`Config->ThreadSaveDriver`)
 
 Thread save GPU runtime: (0: no, 1: yes, -1: use global lock). This is mostly important for CAL backend.
 CAL is not completely thread save, some API functions are not reentrant. -V 0 will use a mutex to protect
@@ -438,27 +442,27 @@ the APIs are thread save, and there is no difference between -V 0 and -V 1.
 -V -1 has a different meaning. In that case, CALDGEMM will use a global mutex to protect and serialize all
 GPU API calls. This is for debugging in case one suspects the GPU driver to be not reentrant.
 
-* `-S` (default: not used)
+* `-S` (default: not used) (`Config->SlowCPU`)
 
 Set slow CPU option (see below)
 
-* `-X` (default: disabled)
+* `-X` (default: disabled) (`Config->ImprovedScheduler`)
 
 Do not use a round robin scheduler for multi-GPU but split the matrix along the not favored direction and
 process each part by a distinct GPU. This saves BBuffers and is usually faster. This is mandatory force
 very large matrices.
 
-* `-Xb <int>` (default; 1)
+* `-Xb <int>` (default; 1) (`Config->ImprovedSchedulerBalance`)
 
 Use a balanced improved scheduler. Only relevant in combinatio with -X. This should always be better.
 There are three mode: 0 no balancing, 1 standard balancing, 2 advanced balancing.
 1 or 2 should always be better
 
-* `-E` (default: 0)
+* `-E` (default: 0) (`dgemm_bench` specific)
 
 Define random seed to use for matrix initialization. Use 0 for time.
 
-* `-O` (default: enabled)
+* `-O` (default: enabled) (`dgemm_bench` specific)
 
 Define backend to use. Available options are:
 0: CAL
@@ -466,59 +470,59 @@ Define backend to use. Available options are:
 2: CUDA
 3: fCPU Only
 
-* `-Oc <int>` (default: autodetect) (OpenCL Runtime only)
+* `-Oc <int>` (default: autodetect) (OpenCL Runtime only)  (`Config->GPU_C`)
 
 Set this to 1, to enable the alter GPU_C DMA framework, which keeps the C matrix on the GPU. (See head of
 this file!). CAL is forced to -Oc 0, CUDA is forced to -Oc 1, OpenCL can use both and defaults to 0.
 It is usually a good idea to enable this with OpenCL, but some drivers do not support it, hence it is
 disabled by default.
 
-* `-Ol <string>` (default: none) (OpenCL Runtime only)
+* `-Ol <string>` (default: none) (OpenCL Runtime only) (`ConfigOpenCL->kernelLib`)
 
 Set a 3rd party external library that provides the GPU kernels. If this is not set, reference kernels
 (unoptimized) that come with CALDGEMM are used.
 
-* `-Oe` (default: disabled) (OpenCL Runtime only)
+* `-Oe` (default: disabled) (OpenCL Runtime only) (`Config->NoConcurrentKernels`)
 
 Do not allow multiple concurrent OpenCL kernels. Some OpenCL devices are slower when they execute multiple
 DGEMM kernels at the same time. This settings uses OpenCL events to enforce serialization of OpenCL
 kernels. It does not work well, and should not be used. It is better to enforce serialization on the driver
 side, e.g. on AMD cards via GPU_NUM_COMPUTE_RINGS=1 env variable.
 
-* `-Oq` (default: disabled) (OpenCL Runtime only, CUDA support planned)
+* `-Oq` (default: disabled) (OpenCL Runtime only, CUDA support planned) (`Config->SimpleGPUQueuing`)
 
 Use simple GPU Queuing for OpenCL. This comes with less overhead, so it is generally better for the GPU.
 But it is incompatible with GPU_C = 0 (-Oc option). If you use -Oc 1, you should also enable this. This
 enforces the Improved Scheduler (-X option)
 
-* `-Op <int>` (default: disabled)
+* `-Op <int>` (default: disabled) (`Config->PreallocData`)
 
 CALDGEMM requires certain internal buffers. The number depends on n/h and m/h, i.e. on the matrix size.
 As this is not known in advance, these buffers are allocated during runtime. The can be preallocated
 during the initialization via -Op option. The maximum number of blocks maximum of(nb = n / h, mb = m/h)
 must be pro provided then.
 
-* `-Oa` (default: disabled) (OpenCL Runtime Only, CUDA support planned) (HPL-GPU Setting)
+* `-Oa` (default: disabled) (OpenCL Runtime Only, CUDA support planned) (HPL-GPU Setting) (`Config->AsyncSideQueue`)
 
 CALDGEMM can run asynchronous side queues on the GPU to offload other tasks concurrent to DGEMM execution
 If this is set, DGEMM bench creates an async side queues and uses this queue to test a single-tile dgemm.
 
-* `-Ox` (default: disabled) (OpenCL Runtime Only)
+* `-Ox` (default: disabled) (OpenCL Runtime Only) (`Config->CPUInContext`)
 
 Do not put the CPU in the OpenCL context
 Can safe some OpenCL internal buffer sizes. Some OpenCL runtimes fail to allocate the large buffers
 required for -Oc 1. You should try whether it works, if yes fine, if not disable it.
 
-* `-Ot` (default: disabled)
+* `-Ot` (default: disabled) (`Config->Use3rdPartyTranspose`)
 
 Use 3rdPartyTranspose kernel for matrix transposition, which is provided by 3rd party external library
 (See -Ol setting)
 
-* `-F` (default: 0)
+* `-F` (default: 0) (`Config->OpenCLPlatform`)
 
 Define OpenCL Platform ID to use.
 
-* `-J <int>` (default: 0)
+* `-J <int>` (default: 0) (`Config->SmallTiles`)
 
 Allow small tiles to process the remainder on GPU (0 disable, 1 enable, 2 auto). Auto tries to
 find a good tile size automatically, which does not always work. In general, for a system with a fast CPU,
@@ -527,67 +531,67 @@ If the GPU is very fast, set this to 1, to ensure that the remainder part proces
 become a bottleneck. In any case, you can try setting 2 when you try to optimize, but the effect is small
 and if the prediction fails, it deteriorates performance significantly.
 
-* `-Q` (default: disabled)
+* `-Q` (default: disabled) (`dgemm_bench` specific)
 
 Wait for pressing a key before exiting
 
-* `-!` (default: disabled)
+* `-!` (default: disabled) (`dgemm_bench` specific)
 
 Do not use page locked memory
 
-* `-_` (default: disabled) (OpenCL Runtime and CUDA Runtime only)
+* `-_` (default: disabled) (OpenCL Runtime and CUDA Runtime only) (`dgemm_bench` specific)
 
 Allocate memory using the GPU runtime library (e.g. OpenCL) instead of malloc. This is required for using
 GPU_C = 1 (-Oc 1 option) in combination with -o c. In general, it is usually faster with GPU_C = 1 regardless
 of whether -o g or -o c is used. Some drivers do not support this properly.
 
-* `-= <int>` (default: 2) (GPU_C = 0 only)
+* `-= <int>` (default: 2) (GPU_C = 0 only) (`Config->OutputThreads`)
 
 Define number of MergeBuffer threads per GPU.
 
-* `-%` (default: disabled)
+* `-%` (default: disabled) (`Config->SkipCPUProcessing`)
 
 Skip CPU Pre- and Postprocessing. Leads to incorrect results.
 For internal testing only
 
-* `-@ <list>` (default: disabled)
+* `-@ <list>` (default: disabled) (`Config->ExcludeCPUCores`)
 
 Comma or Semicolon separated list of CPU cores to exclude. This is usefull if you run something in parallel
 to CALDGEMM. Or if you have a bulldozer or HyperThreading GPU and you want to disable all even or all
 odd numbered cores. In general, it is a good idea to disable HyperThreading for CALDGEMM.
 
-* `-.` (default: disabled) (CAL Runtime only)
+* `-.` (default: disabled) (CAL Runtime only) (`Config->RepinDuringActiveWaitForEvent`)
 
 Repin Main Thread During Active Wait for GPU Event. This is a workaround required for the CAL Runtime on
 Sandy-Bridge-E CPUs. It costs performance, so only enable when needed.
 
-* `-~` (default: disabled)
+* `-~` (default: disabled) (`Config->RepinMainThreadAlways`)
 
 Always repin main thread. This is an alternate workaround for Sandy-Bridge-E CPUs (see -. option)
 
-* `-, <int>` (default: disabled) (CAL Runtime only)
+* `-, <int>` (default: disabled) (CAL Runtime only) (`Config->SleepDuringActiveWait`)
 
 Sleep for n usec during active wait for GPU. This can save some CPU resources at the cost of increased latency.
 
-* `-:` (default: disabled)
+* `-:` (default: disabled) (`Config->NumaPinning`)
 
 Enable NUMA Pinning. This tries to distribute all employed CPU threads evenly among NUMA nodes. Has little
 effect, does not always work, but has practically never a negative effect.
 
-* `-/ <list>` (default: disabled)
+* `-/ <list>` (default: disabled) (`Config->DeviceNums`)
 
 Comma or Semicolon separated list of GPU devices to use (replaces -y for multiple devices)
 Usually, -Y 3 will use GPU devices 0, 1, and 2, while -y 3 will use only GPU device 3.
 This gives more fine-grained control on which GPU devices to use. On NUMA systems, it can be beneficial to
 interleave devices on different NUMA nodes.
 
-* `-* <int>` (default: 0)
+* `-* <int>` (default: 0) (`Config->ParallelDMA`)
 
 Enable Parallel DMA option if n >= <int>. Set to very large number to enable always.
 This mode will use a different CPU core to manage each GPU, thus requiring more CPU resources. The cores are
 defined via -UBx option.
 
-* `-[ <int>` (default: 0)
+* `-[ <int>` (default: 0) (`Config->GroupParallelDMA`)
 
 Enable Grouped Parallel DMA option if n < <int>. Requires Parallel DMA option and requires -* > -[ or -* -1.
 Set this option to -1 in order to always use Gouped Parallel DMA and never standard Parallel DMA.
@@ -596,7 +600,7 @@ As an example, -* -1 -[ 100000 -UA0 0 -UA1 0 -UA2 10 -UA3 10 -UB0 0 -UB1 1 -UB2 
 (one per gpu) for matrix sizes above 100000 on cores 0, 1, 10, 11 and 2 threads for smaller matrices on cores
 0 and 10, with core 0 handling gpus 0 and 1.
 
-* `-] <int>` (default: disabled) (AMD GPUs only, uses ADL library)
+* `-] <int>` (default: disabled) (AMD GPUs only, uses ADL library) (`dgemm_bench` specific)
 Maximum allowed GPU temperature (check applied after one caldgemm iteration, meaningfull in combination with -R)
 
 
