@@ -23,29 +23,29 @@ requires full duplex DMA transfer instead of half duplex for GPU_C = 0.
 
 ### Command line options
 
-* `-?`
+* `-?` (`dgemm_bench` specific)
 
 Display help on command line options.
 
-* `-e` (default: disabled)
+* `-e` (default: disabled) (`Config->Verify`)
 
 Verify Computational Correctness. The matrix is copied at the beginning of the computation.
 Sufficient memory must be available. See -7 for verification of large matrices.
 
-* `-q` (default: disabled)
+* `-q` (default: disabled) (`Config->Quiet`)
 
 Supress Display Output in caldgemm. Output from dgemm_bench is still active.
 See -5 to suppress this.
 
-* `-a` (default: disabled) (CAL Runtime Only)
+* `-a` (default: disabled) (CAL Runtime Only) (`Config->Disassemble`)
 
 Print the disassembled kernel image
 
 * `-i` (default: disabled) (CAL Runtime and OpenCL Runtime Only)
 
-Print IL Kernel used
+Print IL Kernel used (`Config->PrintILKernel`)
 
-* `-if <int>` (default -1 = autodetect)
+* `-if <int>` (default -1 = autodetect) (`Config->ForceKernelVariant`)
 
 Force DGEMM Kernel Variant to use. CALDGEMM can use some special kernels for special cases,
 i.e. general (number 0), with beta=1 (number 1), with beta = 1 and alpha = 0 and hardcoded k
@@ -53,7 +53,7 @@ i.e. general (number 0), with beta=1 (number 1), with beta = 1 and alpha = 0 and
 correct kernel.
 Used for internal testing only.
 
-* `-o <c|g>` (default: 'c')
+* `-o <c|g>` (default: 'c') (`Config->DstMemory`)
 
 Specify the output location, c = CPU, g = GPU, default GPU.
 This is the output location of the kernel. If 'g' is specified the GPU write to GPU global
@@ -61,7 +61,7 @@ memory and an additional DMA transfer fetches the data to the host. In general '
 faster option. On some systems DMA is slow and 'g' gets the better kernel performance.
 See -I in combination with the 'g' option!
 
-* `-I` (default: -1 = autodetect) (CAL Runtime Only)
+* `-I` (default: -1 = autodetect) (CAL Runtime Only) (`Config->ImplicitDriverSync)
 
 Force implicit driver sync.
 A bug in some AMD drivers prohibits DMA transfers and concurrent kernel execution in certain
@@ -71,7 +71,7 @@ newer drivers. It is automatically detected whether you driver suffers by the bu
 the workaround can be applied. This check does not work for newer driver versions though.
 -I forces the workaround enabled.
 
-* `-^  <int>` (CAL Runtime Only)
+* `-^  <int>` (CAL Runtime Only) (`Config->UseDMAFetchQueue`)
 
 Set DMA fetch queue parameter. Some AMD GPU drivers show a bug with implicit driver sync,
 but they still prohibits the concurrent DMA transfer (see -I). In this case, the implicit
@@ -83,12 +83,12 @@ implicit driver sync does not cause data corruption, the implicit driver sync wo
 should be used (-I 1 -^ 0), if implicit driver sync does not work, the DMA fetch queue
 should be used (-I 0 -^ 1).
 
-* `-h <int>` (default: =4096)
+* `-h <int>` (default: =4096) (`Config->Height`)
 
 Tile size for matrix multiply, default 4096. If you use GPU only DGEMM the matrix sizes must
 be a multiple of h.
 
-* `-H <int>` (default: =-h)
+* `-H <int>` (default: =-h) (`dgemm_bench` specific)
 
 Reduced block size for actual matrix multiply (buffer size given by -h).
 I.e. CALDGEMM will allocate buffers for a tile size of h, but then use an actual tile size of
@@ -98,102 +98,102 @@ smaller h, so tile size can be reduced during runtime in caldgemm. H is used to 
 impact of this in dgemm_bench.
 Used for internal testing.
 
-* `-w <int>` (default: 1024)
+* `-w <int>` (default: 1024) (`Config->Width`)
 
 k for matrix multiply, default 1024.
 
-* `-W <int>` (default: =-w)
+* `-W <int>` (default: =-w) (`dgemm_bench` specific)
 
 Reduced width, see H.
 Used for internal testing.
 
-* `-l` (default: disabled)
+* `-l` (default: disabled) (`Config->AutoHeight`)
 
 Automatically select tile-size for good performance. The -h paramameter defines the maximal
 size possible. -l parameter will use smaller tiles for smaller matrices. Activating this is
 generally a good idea.
 
-* `-m <int>` (default: 4096)
+* `-m <int>` (default: 4096) (`dgemm_bench` specific)
 
 m for matrix multiply, default 1024.
 Number of rows of the target matrix. If GPU-only DGEMM is used, this must be a multiple of
 -H. If small tiles are allowed via -J switch, it must be a multiple of the minimum small
 tile size. If CPU us used as well, m can be arbitrary. The CPU processes the remainder part.
 
-* `-n <int>` (default: 4096)
+* `-n <int>` (default: 4096) (`dgemm_bench` specific)
 
 n for matrix multiply, must be multiple of h, default 1024.
 Number of cols of the target matrix. If GPU-only DGEMM is used this must be a multiple of -H.
 
-* `-v` (default: disabled)
+* `-v` (default: disabled) (`Config->VerboseTiming`)
 
 Verbose Synchronous Timing for Single Kernels / Transfers.
 This disables all asynchronous transfers in caldgemm. Overall performance will be poor.
 This can be used for directly measuring kernel performance and DMA performance and pre-/
 postprocessing performance on CPU (pre-/postprocessing is only used for some operating modes.)
 
-* `-k` (default: disabled) (GPU_C = 0 Only)
+* `-k` (default: disabled) (GPU_C = 0 Only) (`Config->AsyncTiming`)
 
 Print Timing of Asynchronous DGEMM Operation.
 Used for internal testing.
 
-* `-r <int>` (default: 1)
+* `-r <int>` (default: 1) (`Config->Iterations`)
 
 Number of iterations to run the program (inside caldgemm)
 Used for internal testing.
 
-* `-R <int>` (default: 1)
+* `-R <int>` (default: 1) (`dgemm_bench` specific)
 
 Number of iterations to run in the benchmark (seperate caldgemm calls)
 Used for internal testing.
 
-* `-y <int>` (default: -1)
+* `-y <int>` (default: -1) (`Config->DeviceNum`)
 
 Force Device ID (-1 = all devices)
 Force the device id to use. You can either specify a single device or provide -1 to use all
 devices.
 
-* `-Y <int>` (default: 8)
+* `-Y <int>` (default: 8) (`Config->NumDevices`)
 
 Maximal number of devices to use. Setting -Y greater than zero requires -y to be -1
 
-* `-bb <int>` (default: 0 = autodetection)
+* `-bb <int>` (default: 0 = autodetection) (`Config->max_bbuffers`)
 
 Maxumum number of allowed bbuffers. In many cases, mostly for OpenCL autodetection might not
 work properly. Then, -bb should be set to the higherst max(m,n)/h which is run.
 
-* `-d` (default: disabled)
+* `-d` (default: disabled) (`Config->Debug`)
 
 Print lots of debug output
 
-* `-z` (default: disabled)
+* `-z` (default: disabled) (`Config->MultiThread')
 
 Enable Multithreading. You definitely want to activate this. For some internal reasons, this
 is a prerequisite to use multiple GPUs. MultiThreading means asynchronous processing of pre-/
 postprocessing (required if GPU_C = 1 (-Oc parameter)). In addition, it is required for
 asynchronous factorization, broadcase, etc. in HPL-GPU.
 
-* `-Z` (default: disabled)
+* `-Z` (default: disabled) (`Config->MultiThreadDivid`)
 
 Enabld Multithreading for DivideBuffer as well. Requires -z. Only valid for multiple GPUs. Use
 -Gx to set CPUs for GPU pre/postprocessing!.
 
-* `-b` (default: disabled)
+* `-b` (default: disabled) (`dgemm_bench` specific)
 
 Enable internal benchmarking mode.
 Used for internal testing.
 
-* `-c` (default: disabled)
+* `-c` (default: disabled) (`Config->UseCPU`)
 
 Use CPU for DGEMM. You can supply -g as well to use both CPU and GPU. Supplying neither of them
 will use GPU only.
 
-* `-g` (default: enabled if and only if -c is disabled)
+* `-g` (default: enabled if and only if -c is disabled) (`Config->UseGPU`)
 
 Use GPU for DGEMM. You can supply -g as well to use both CPU and GPU. Supplying neither of them
 will use GPU only.
 
-* `-f` (default: disabled)
+* `-f` (default: disabled) (`dgemm_bench` specific)
 
 Fast Init (Empty Matrices). The matrices are filled with zeros instead of using a random number
 generator. Initialization is faster. Use for optimization and benchmarking only. The verification
@@ -201,7 +201,7 @@ does not work with this initialization method. Neither are the benchmark results
 newer GPUs. Multiplication with zeroes drains less power, hence the GPU will run in turbo mode
 constantly, which is not true for standard random numbers.
 
-* `-j <dbl>` (default: -1)
+* `-j <dbl>` (default: -1) (`Config->GPURatio`)
 
 Ratio of GPU performance to total CPU+GPU performance. Set to -1 for autodetection. This defines
 how the matrix is split between CPU and GPU. The GPU will process a fraction of j. For DGEMM only,
@@ -211,20 +211,20 @@ usually missing a good initial guess for the first run, i.e. it will find a good
 at the beginning it can be far of. You can use a negative value to define an initial guess, i.e.
 -j -0.7 will start with a ratio of 0.7 and then refine this automatically.
 
-* `-jf <dbl>` (default: disabled) (HPL-GPU Setting for Multi-Node runs)
+* `-jf <dbl>` (default: disabled) (HPL-GPU Setting for Multi-Node runs) (`Config->GPURatioDuringFact`)
 
 If greater zero, this defines a minimum gpu ratio that is used during factorization phases of linpaxk.
 In these phases, the factorization causes significant cpu load. The ratio should thus be higher than
 in non-factorization phases. In that case -jf defines a lower limit to support the autocalculation.
 
-* `-jm <dbl>` (default: disabled)
+* `-jm <dbl>` (default: disabled) (`Config->GPURatioMax`)
 
 If greater zero, this defines a maximum gpu ratio. This ensures the CPU always gets a certain part of
 the matrix. This is particularly usefull in combination with automatic ratio calulation. Autocalculation
 works only if the CPU has a certain part. Without -jm, as soon as the CPU part became 0 once, it will
 usually remain zero and never recover. In that case, you can use -jm 0.99.
 
-* `-jt <bdbl>` (default: 0)
+* `-jt <bdbl>` (default: 0) (`Config->GPURatioMarginTime`)
 
 The automatic ratio calculation tries to match gpu and cpu execution time to ensure 100% execution of
 both processors. Performance is deterioted more, if the GPU idles, hence it is generally a good idea
@@ -232,12 +232,12 @@ to aim for slightly longer gpu execution time than cpu execution time, to compen
 variations. This margin parameter defines a margin in seconds, which defines how much GPU time should
 exceed CPU time.
 
-* `-js <dbl>` (default: 0.4) (HPL-GPU Setting)
+* `-js <dbl>` (default: 0.4) (HPL-GPU Setting) (`Config->GPUMarginTimeDuringFact`)
 
 In linpack factorization phases, execution time variations can be larger. This setting overrides the
 -jt setting in this case.
 
-* `-jl <dbl>` (default: 0.2) (HPL-GPU Setting)
+* `-jl <dbl>` (default: 0.2) (HPL-GPU Setting) (`Config->GPURatioLookaheadSizeMod`)
 
 With the standard (non-alternate) lookahead, the CPU has to process a small non-quadratic matrix-part
 in the preparatory phase of lookahead. DGEMM on this part is usually slower than the full DGEMM. This
@@ -245,18 +245,18 @@ parameter defines an extra factor that virtually increases the lookahead part in
 distribution calculation, to account for reduces CPU performance. (a setting of zero means no
 compensation.)
 
-* `-jp <int>` (default: 1)
+* `-jp <int>` (default: 1) (`Config->GPURatioPenalties`)
 
 Apply ratio penalties to CPU part in some situations to ensure GPU keeps the dominant processor. A
 setting of 0 disables penalties. Setting of 1 applies a penalty if the CPU took longer than the GPU in
 the last iteration. A setting of two applies a penalty in addition when the CPU part in the last
 iteration was short, because in that case CPU performance may fluctuate and is not that important.
 
-* `-jq <dbl>` (default: 0.9)
+* `-jq <dbl>` (default: 0.9) (`Config->GPURatioPenaltyFactor`)
 
 Penalty factor to apply to CPU part.
 
-* `-s` (default: disabled)
+* `-s` (default: disabled) (`Config->DynamicSched`)
 
 Dynamic CPU / GPU scheduling. Do not use only the fixed ratio specified by -j but use a dynamic CPU/GPU
 workload scheduling. This includes work-stealing, etc. The value provided by -j is the basis for the
