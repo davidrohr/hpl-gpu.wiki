@@ -247,7 +247,7 @@ For using OpenMPI, you can either install a package that comes with your distrib
 
 HPL-GPU requires the Intel Threading Building blocks. There are three methods to provide this library:
 * You can provide a `$TBB_PATH` environment variable. HPL-GPU will then automatically search for the TBB headers in `$TBB_PATH/include/tbb` and for the shared object files in `$TBB_PATH/lib/intel64`.
-* You can create symbolic links in `$HOME/hpl-gpu/include` and `$HOME/hpl-gpu/lib` to tbb. For instance, in case you use the TBB library that comes with Intel MKL, you can create the links in the following way:
+* You can create symbolic links in `$HOME/hpl-gpu/include` and `$HOME/hpl-gpu/lib` to tbb. For instance, in case you use the TBB library that comes with Intel MKL (with `$INTELPATH` the common Intel Software path), you can create the links in the following way:
 <pre>
 cd $HOME/hpl-gpu/include
 ln -s $INTELPATH/tbb/include/tbb
@@ -255,6 +255,7 @@ cd ../lib
 for i in $INTELPATH/tbb/lib/intel64/gcc4.4/libtbb*; do ln -s $i; done
 </pre>
 * If you do neither provide the `$TBB_PATH` variables nor the symbolic links, the build system will automatically download and compile TBB.
+
 ## Part 13: Compiling CALDGEMM and HPL-GPU
 
 * First, we have to setup the CALDGEMM configuration files:
