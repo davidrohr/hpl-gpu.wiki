@@ -89,6 +89,8 @@ by distributing the Update-DGEMM workload between GPU and CPU.
 The section "Tuning for different scenarios" below will explain how to set up a good workload distribution between CPU
 and GPU and how to tune the ofload parameters. But first, this section will go through some general tuning steps.
 
+HPL-GPU comes with a set of plot scripts to visualize the HPL run and identify bottlenecks (See [[Analysis Plots of HPL GPU Runs]]).
+
 ## 2c) HPL blocking size Nb
 ------------------------
 
