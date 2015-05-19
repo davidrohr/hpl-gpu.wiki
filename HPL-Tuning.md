@@ -132,62 +132,29 @@ are 2 to 3 tasks worth offloading, with a priority according to the following or
 * II: The large Update-DTRSM.
 * III: Medium DTRSMs inside the factorization. (Only for systems with very slow CPUs.)
 
-We need to determine the optimal tradeoff parameters, i.e. the matrix size where the offload starts. In order to
-determine these sizes, we run HPL-GPU twice: One time without offloading, and one time where we always offload. Using
-the debug output, we can determine the tradeoff point, where we should start the offload. For the first run, we set the
-respective parameter to 1, which is the smallest setting. The remaining matrix size will never be below one. For the
-second run we set the parameter to 1000000 or even larger, so HPL-GPU will always offload. Because the different
-offloads can influence each other, we have to go step by step using the above priority list. I.e., first we must find
-the optimal setting for the DGEMMs inside the factorization (I) and then for the Update-DTRSM (II). On systems with very
-slow CPUs you can afterwards try to offload the DTRSMs inside the factorization (III), but usually this has a negatve
-effect. In order to enable general offload support, you have to enable: `cal_info.AsyncSideQueue = true;` and
-`cal_info.AsyncDTRSM = true;`. In general, it is a good idea to always enable `-DHPL_CALDGEMM_ASYNC_FACT_FIRST`.
-The three parameters you need to adapt now for offloads I, II, and III are: `-DHPL_CALDGEMM_ASYNC_FACT_DGEMM=[n]` (I),
-`-DHPL_CALDGEMM_ASYNC_DTRSM=[n]` (II), and `-DHPL_CALDGEMM_ASYNC_FACT_DTRSM=[n]` (III). Please set HPL_CONFIG_VERBOSE to
-at least 3 to get sufficient debug output to find the optimal settings. The relevant lines which you have to investigate
-in order to find the best settings are the following:
+We need to determine the optimal tradeoff parameters, i.e. the matrix size where the offload starts. In order to determine these sizes, we run HPL-GPU twice: One time without offloading, and one time where we always offload. Using the debug output, we can determine the tradeoff point, where we should start the offload. For the first run, we set the respective parameter to 1, which is the smallest setting. The remaining matrix size will never be below one. For the second run we set the parameter to 1000000 or even larger, so HPL-GPU will always offload. Because the different offloads can influence each other, we have to go step by step using the above priority list. I.e., first we must find the optimal setting for the DGEMMs inside the factorization (I) and then for the Update-DTRSM (II). On systems with very slow CPUs you can afterwards try to offload the DTRSMs inside the factorization (III), but usually this has a negatve effect. In order to enable general offload support, you have to enable: `cal_info.AsyncSideQueue = true;` and `cal_info.AsyncDTRSM = true;`. In general, it is a good idea to always enable `-DHPL_CALDGEMM_ASYNC_FACT_FIRST`.
 
-<pre>#(0  ,   4) Program: caldgemm Sizes - A: 40321x1920 B: 1920x40320 C:40321x40320 (Host: lcsc-r01n01) System Time 4.030 System Gflops 1549.815
-#(0  ,   4) GPU Time 4.0302 (1332.0910 Gflops)   CPU Time 2.1691 (404.5750 Gflops)   Linpack Time: 0.9765 (2, 0.0000, 0.5343)  Total CPU Time: 3.6799 --- GPU Ratio - Real: 0.767 Corrected: 0.866 Guessed: 0.859 , m*n: 1.6E+09, CPU Wait Time: -0.350</pre>
+The three parameters you need to adapt now for offloads I, II, and III are: `-DHPL_CALDGEMM_ASYNC_FACT_DGEMM=[n]` (I), `-DHPL_CALDGEMM_ASYNC_DTRSM=[n]` (II), and `-DHPL_CALDGEMM_ASYNC_FACT_DTRSM=[n]` (III). Please set `HPL_CONFIG_VERBOSE` to
+at least 3 to get sufficient debug output to find the optimal settings. The relevant lines which you have to investigate in order to find the best settings are the following:
 
-The first to numbers show MPI rank and iteration number. The iteration number is increasing by 1 every time. The first
-line then shows the matrix sizes. We will find the tradeoff point by finding between which two iterations the setting
-should change. Then we have to insert the respective C matrix size as [n] for the paramters above. There are three
-equivalent ways to find the best setting. For reference we describe all of them:
-* (i) The "System Gflops" at the end of the last line shows the performance achieved in one iteration. Comparing the
-achieved "System Gflops" iteration by iteration for the two runs, you need to find the iteration number when the run
-with the offload always enabled becomes faster than the run with the offload disabled. (Be aware that it is possible
-that one of the runs is always faster.)
-* (ii) The second line shows "GPU Time" and "Total CPU Time". You do not need the offload as long as "Total CPU Time" is
-shorter than GPU time. You should anable the offload as soon as "Total CPU Time" becomes longer.
-* (iii) The CPU wait time at the end of the last line describes how long CALDGEMM had to wait for the CPU thread. As soon
-as this becomes positive, you should enable the offload. 
+<pre>
+#(0  ,   4) Program: caldgemm Sizes - A: 40321x1920 B: 1920x40320 C:40321x40320 (Host: lcsc-r01n01) System Time 4.030 System Gflops 1549.815
+#(0  ,   4) GPU Time 4.0302 (1332.0910 Gflops)   CPU Time 2.1691 (404.5750 Gflops)   Linpack Time: 0.9765 (2, 0.0000, 0.5343)  Total CPU Time: 3.6799 --- GPU Ratio - Real: 0.767 Corrected: 0.866 Guessed: 0.859 , m*n: 1.6E+09, CPU Wait Time: -0.350
+</pre>
+
+The first to numbers show MPI rank and iteration number. The iteration number is increasing by 1 every time. The first line then shows the matrix sizes. We will find the tradeoff point by finding between which two iterations the setting should change. Then we have to insert the respective C matrix size as `[n]` for the paramters above. There are three equivalent ways to find the best setting. For reference we describe all of them:
+* (i) The "System Gflops" at the end of the last line shows the performance achieved in one iteration. Comparing the achieved "System Gflops" iteration by iteration for the two runs, you need to find the iteration number when the run with the offload always enabled becomes faster than the run with the offload disabled. (Be aware that it is possible that one of the runs is always faster.)
+* (ii) The second line shows "GPU Time" and "Total CPU Time". You do not need the offload as long as "Total CPU Time" is shorter than GPU time. You should anable the offload as soon as "Total CPU Time" becomes longer.
+* (iii) The CPU wait time at the end of the last line describes how long CALDGEMM had to wait for the CPU thread. As soon as this becomes positive, you should enable the offload. 
 
 ## 3b) Tuning for best performance using both CPU and GPU for matrix multiplication
 --------------------------------------------------------------------------------
 
-This is the most complicated scenario because it requires much more scheduling than the other two. CALDGEMM offers a
-variety of parameters to tune the GPURatio. The GPU ratio is the fraction of the workload performed by the GPU, i.e.
-a ratio of 0.7 (70%) means the GPU does 70% of the Update-DGEMM and the CPU does 30%. A simple setting for the ratio
-would be (GPU-Performance) / (CPU-Performance + GPU-Performance), but this does not work since the CPU has to do other
-parts as well. Fortunately, CALDGEMM can perform this calculation for you. 
+This is the most complicated scenario because it requires much more scheduling than the other two. CALDGEMM offers a variety of parameters to tune the GPURatio. The GPU ratio is the fraction of the workload performed by the GPU, i.e. a ratio of 0.7 (70%) means the GPU does 70% of the Update-DGEMM and the CPU does 30%. A simple setting for the ratio would be (GPU-Performance) / (CPU-Performance + GPU-Performance), but this does not work since the CPU has to do other parts as well. Fortunately, CALDGEMM can perform this calculation for you. 
 
-But first:
-When you are using the CPU for the Update-DGEMM, there is also the "preparatory lookahead dgemm", which you can run on
-the CPU. Using this tuning parameter has very little effect, but can gain in the order of 0.5% performance improvement.
-You should tweak this setting before finding the optimal GPU ratio below. Proceed as in section 3a) and use the
-parameter `cal_info.AlternateLookahead = [n];`. By default, this preparatory DGEMM is always offloaded.
+But first: When you are using the CPU for the Update-DGEMM, there is also the "preparatory lookahead dgemm", which you can run on the CPU. Using this tuning parameter has very little effect, but can gain in the order of 0.5% performance improvement. You should tweak this setting before finding the optimal GPU ratio below. Proceed as in section 3a) and use the parameter `cal_info.AlternateLookahead = [n];`. By default, this preparatory DGEMM is always offloaded.
 
-Now, as the next step, we would like to find the optimal GPU ratio: In the same debug output line above used in
-section 3a), the entry "Corrected: [n]" shows the expected optimal setting. CALDGEMM can automatically determine the
-optimal setting during runtime if you set a negative GPURatio, but this does not work well for the first few iterations.
-Hence, CALDGEMM offers the possibility to provide a first "guess", which is used as basis for its auto-computation.
-To determine such a guess, please provide the negative value as ratio. I.e., run CALDGEMM once with full autodetection
-(GPURatio = -1), then use the value printed out as guessed and plug its negative into the ratio. In the above case:
-`cal_info.GPURatio = -0.866;`. To get the optimal value, you might want to iterate this two or three times, i.e. run
-with -0.866 and then use the next debug value "Corrected: [n]". Be aware that caldgemm will now use your setting as
-initial GPU ratio and then dynamically adapt the ratio to the optimal setting during runtime. This is needed, because
-the matrix sizes become smaller and thus the optimal ratio changes.
+Now, as the next step, we would like to find the optimal GPU ratio: In the same debug output line above used in section 3a), the entry "Corrected: [n]" shows the expected optimal setting. CALDGEMM can automatically determine the optimal setting during runtime if you set a negative GPURatio, but this does not work well for the first few iterations. Hence, CALDGEMM offers the possibility to provide a first "guess", which is used as basis for its auto-computation. To determine such a guess, please provide the negative value as ratio. I.e., run CALDGEMM once with full autodetection (GPURatio = -1), then use the value printed out as guessed and plug its negative into the ratio. In the above case: `cal_info.GPURatio = -0.866;`. To get the optimal value, you might want to iterate this two or three times, i.e. run with -0.866 and then use the next debug value "Corrected: [n]". Be aware that caldgemm will now use your setting as initial GPU ratio and then dynamically adapt the ratio to the optimal setting during runtime. This is needed, because the matrix sizes become smaller and thus the optimal ratio changes.
 
 In order to fine-tune the dynamic adaption, you can use the following caldgemm settings:
 * - MinimizeCPUPart=[n]:
