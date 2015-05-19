@@ -94,21 +94,10 @@ HPL-GPU comes with a set of plot scripts to visualize the HPL run and identify b
 ## 2c) HPL blocking size Nb
 ------------------------
 
-The most important HPL parameter with respect to GPUs is the blocking size Nb. CPU-only systems usually prefer quite
-small blocking factors in the order of 64. Such settings are infeasible for GPU-accelerated systems. In general,
-a smaller blocking leads to more efficient execution by increasing the DGEMM workload and reducing the other workloads.
-Taking into account the above-described working principle of HPL-GPU: A smaller blocking increases the GPU workload, a
-larger blocking increases the CPU workload. From this perspective, the blocking should be rather small. However, the
-smaller the blocking is, the higher are both required host memory and PCI express bandwidth. Usually, a blocking size
-below 1024 will always lead to a bandwidth bottleneck. In general, the more GPUs you have in a system, the more severe
-the bandwidth issue is. I.e., a multi-GPU setup will usually require a larger blocking. In addition, it seems Intel CPU
-provide more memory bandwidth than AMD CPUs, hence and AMD CPU based system may sometimes require a larger blocking
-factor Nb than a comparable Intel CPU based system. Another aspect is the performance of the CPU: The faster the CPU
-is, the larger can be the Nb parameter withour creating a CPU-bottleneck. As a rough guideline, start with Nb = 1024 and
-then increase Nb step by step until you find the optimum. Usually, for an Intel CPU system with 4 GPUs, Nb = 1920 is a
-good compromise. There is usually absolutely no sense in going beyond Nb = 2048. In a multi-GPU system with old AMD GPUs
-this might be necessary, but in general, if you need such a high Nb setting, it indicates a bandwidth problem on your
-system.
+The most important HPL parameter with respect to GPUs is the blocking size Nb. CPU-only systems usually prefer quite small blocking factors in the order of 64. Such settings are infeasible for GPU-accelerated systems. In general, a smaller blocking leads to more efficient execution by increasing the DGEMM workload and reducing the other workloads. Taking into account the above-described working principle of HPL-GPU: A smaller blocking increases the GPU workload, a larger blocking increases the CPU workload. From this perspective, the blocking should be rather small. However, the smaller the blocking is, the higher are both required host memory and PCI express bandwidth. Usually, a blocking size below 1024 will always lead to a bandwidth bottleneck. In general, the more GPUs you have in a system, the more severe the bandwidth issue is. I.e., a multi-GPU setup will usually require a larger blocking. In addition, it seems Intel CPU provide more memory bandwidth than AMD CPUs, hence and AMD CPU based system may sometimes require a larger blocking
+factor Nb than a comparable Intel CPU based system. Another aspect is the performance of the CPU: The faster the CPU is, the larger can be the Nb parameter withour creating a CPU-bottleneck. As a rough guideline, start with Nb = 1024 and then increase Nb step by step until you find the optimum. Usually, for an Intel CPU system with 4 GPUs, Nb = 1920 is a good compromise. There is usually absolutely no sense in going beyond Nb = 2048. In a multi-GPU system with old AMD GPUs this might be necessary, but in general, if you need such a high Nb setting, it indicates a bandwidth problem on your system.
+
+There is one exception to this rule, on multi-GPU systems with more than 4 GPUs per node the system memory bandwidth becomes a bottleneck. The Nb revisited at the end of this howto gives some advise on this.
 
 ## 2d) Processor affinities
 ------------------------
@@ -258,7 +247,19 @@ this case.
 For energy measurements, the `-DHPL_DURATION_FINDER` setting can be a great support.
 
 ------------------------
-# 4) Reference Information
+# 4) Nb Revisited
+------------------------
+
+For multi-GPU systems with a lot of memory, it might make sense to switch the Nb parameter during the run. You can facilitate this with the `HPL_NB_MULTIPLIER_THRESHOLD` and `HPL_NB_MULTIPLIER` generic configuration options in `HPL-GPU.conf`. Both parameters shall provide a list. As long as the global remaining matrix size is above the n-th threshold, the Nb for the next iteration is multiplied by the respective n-th multiplier.
+<pre>
+HPL_NB_MULTIPLIER_THRESHOLD: 20000;10000
+HPL_NB_MULTIPLIER: 3;2
+</pre>
+
+
+
+------------------------
+# 5) Reference Information
 ------------------------
 
 As a rough guideline, you can reach:
@@ -269,10 +270,10 @@ As a rough guideline, you can reach:
 * The loss when going from a single node to an multi-node MPI run is usually between 5% and 10%.
 
 ----------------------------
-# 5) Other rarely used options
+# 6) Other rarely used options
 ----------------------------
 
-## 5a) Additional dynamic parameter adaptation
+## 6a) Additional dynamic parameter adaptation
 -------------------------------------------
 
 It is possible, that the optimal HPL parameters (the standard parameters like nbmin, nbdiv) change during the run.
@@ -280,7 +281,7 @@ In particular on AMD CPU systems, you might want to use parameters which require
 but parameters which result in faster factorization towards the end of the run. Meke.Generic.Options contains an example
 how to change these parameters dynamically.
 
-## 5b) Disabling lookahead
+## 6b) Disabling lookahead
 -----------------------
 
 On AMD CPU systems it might be beneficial to turn off the lookahead features (level 1 and 2) during the run to save
