@@ -255,7 +255,7 @@ For multi-GPU systems with a lot of memory, it might make sense to switch the Nb
 HPL_NB_MULTIPLIER_THRESHOLD: 20000;10000
 HPL_NB_MULTIPLIER: 3;2
 </pre>
-
+This would increase Nb by a factor of three for matrix sizes above 20000 and by a factor of two above 10000.
 
 
 ------------------------
