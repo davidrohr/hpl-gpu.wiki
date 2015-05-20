@@ -343,6 +343,12 @@ option turned out to not perform well. Better leave it deactivated.
 
 Do the DMA transfer to GPU asynchronously. If you are not debugging, always enable this.
 
+* `-Ap` (default: disabled) (`Config->PipelinedOperation`)
+
+Enable pipelined CALDGEMM operation mode. RunCALDGEMM will not wait for the DGEMM to finish, but exit earlier.
+You can then queue a new DGEMM operation already.
+Use FinishDGEMM to wait for the operation to finish!
+
 * `-L` (default: disabled) (`dgemm_bench` specific)
 
 Memory Organisation like in HPL (LINPACK). Do not pack the A, B, C matrices together but use a
