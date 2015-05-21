@@ -528,6 +528,12 @@ Use 3rdPartyTranspose kernel for matrix transposition, which is provided by 3rd 
 
 Define OpenCL Platform ID to use.
 
+* `-Fc` (default: 0) (OpenCL Runtime only) (`ConfigOpenCL->OpenCLPlatform`)
+
+Allow that the CPU is used as OpenCL device.
+
+Define OpenCL Platform ID to use.
+
 * `-J <int>` (default: 0) (`Config->SmallTiles`)
 
 Allow small tiles to process the remainder on GPU (0 disable, 1 enable, 2 auto). Auto tries to
