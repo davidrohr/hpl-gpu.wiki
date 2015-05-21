@@ -70,8 +70,9 @@ In case of an AMP GPU, download the GPU driver from <http://support.amd.com/de-d
 <pre>./amd-driver-installer-14.502-150406a-182396E-Retail_End_User-x86.x86_64.run --buildpkg SuSE/SUSE132-AMD64</pre>
 * Now, we can install the driver:
 <pre>zypper install --force fglrx*.rpm</pre>
-* For AMD GPUs, we have to create a proper X-config and set a variable to allow large OpenCL buffers:
+* For AMD GPUs, we have to create a proper X-config and set a variable to allow large OpenCL buffers (We rename the old x-config beforehand in order to start really from scratch because `aticonfig --initial` sometimes has problems with this):
 <pre>
+mv /etx/X11/xorg.conf /etc/X11/xorg.olg
 aticonfig --initial --adapter=ALL
 aticonfig --set-pcs-u32=MCIL,VmClientAddressSpaceGB,512
 </pre>
