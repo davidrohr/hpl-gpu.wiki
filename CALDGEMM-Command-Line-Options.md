@@ -349,6 +349,10 @@ Enable pipelined CALDGEMM operation mode. RunCALDGEMM will not wait for the DGEM
 You can then queue a new DGEMM operation already.
 Use FinishDGEMM to wait for the operation to finish!
 
+* `-Aq` (default: disabled) (`Config->PipelineMidMarker`)
+
+Marks a position in terms of matrix_n where the pipeline can check whether the DGEMM has already passied this possition via `WaitForCALDGEMMProgress(n)`.
+
 * `-L` (default: disabled) (`dgemm_bench` specific)
 
 Memory Organisation like in HPL (LINPACK). Do not pack the A, B, C matrices together but use a
