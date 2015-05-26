@@ -517,11 +517,14 @@ must be pro provided then.
 CALDGEMM can run asynchronous side queues on the GPU to offload other tasks concurrent to DGEMM execution
 If this is set, DGEMM bench creates an async side queues and uses this queue to test a single-tile dgemm.
 
-* `-Ox` (default: disabled) (OpenCL Runtime Only) (`Config->CPUInContext`)
+* `-Oa` (default: disabled) (OpenCL Runtime Only, CUDA support planned) (HPL-GPU Setting) (`Config->AsyncSideQueue`)
 
-Do not put the CPU in the OpenCL context
-Can safe some OpenCL internal buffer sizes. Some OpenCL runtimes fail to allocate the large buffers
-required for -Oc 1. You should try whether it works, if yes fine, if not disable it.
+CALDGEMM can run asynchronous side queues on the GPU to offload other tasks concurrent to DGEMM execution
+If this is set, DGEMM bench creates an async side queues and uses this queue to test a single-tile dgemm.
+
+* `-Ox <int>` (default: 480) (OpenCL Runtime Only)
+
+Threshold for the minimum matrix size when the GPU is used for DGEMM in async side queue.
 
 * `-Ot` (default: disabled) (`Config->Use3rdPartyTranspose`)
 
