@@ -27,6 +27,10 @@ It is strongly suggested, to use a combination of compile-time and runtime gener
 
 In order to use this generic configuration, please copy the two generic files from the setup directory to HPL-GPU's top directory, and alter the Make.Generic.Options file according to this document. The build process will automatically bring the runtime configuration file HPL-GPU.conf in place with the programm binary (in `bin/generic/HPL-GPU.conf`).
 
+The syntax in the generic configuration file `HPL-GPU.conf` is always:
+<pre>PARAMETERNAME: PARAMETERSETTING</pre>
+For boolean settings, you can just use PARAMETERNAME without colon and the setting to set the setting to true, and use `PARAMETERNAME: 0` for disabling it. Later settings will overwrite previous settings. The `HPL_PARAMDEFS` is a bit special in the way that they do not override each other, but all of them are parsed.
+
 ---------
 # 2) Tuning
 ---------
