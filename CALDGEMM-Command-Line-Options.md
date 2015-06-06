@@ -505,6 +505,10 @@ Use simple GPU Queuing for OpenCL. This comes with less overhead, so it is gener
 But it is incompatible with GPU_C = 0 (-Oc option). If you use -Oc 1, you should also enable this. This
 enforces the Improved Scheduler (-X option)
 
+* `-OQ` (default: disabled) (OpenCL Runtime only, CUDA support planned) (`Config->AlternateSimpleQueuing`)
+
+Different variant of simple queuint. The three command queues are not used in round-robin fashion, but one is used for kernels, one for transfers to, and one for transfers from the device. This is a different approach compared to the workaround with GPU_NUM_COMPUTE_RINGS=1, which avoids that two DGEMM kernels run at the same time. GPU_NUM_COMPUTE_RINGS must not be set when this option is used.
+
 * `-Op <int>` (default: disabled) (`Config->PreallocData`)
 
 CALDGEMM requires certain internal buffers. The number depends on n/h and m/h, i.e. on the matrix size.
