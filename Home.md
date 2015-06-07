@@ -48,7 +48,7 @@ You need to set the following environment variables (Please refer to [[Environme
 * `export MKL_PATH=[Install Path of Intel MKL]`
 * `export ICC_PATH=[Install Path of Intel Compiler (for libs)]`
 
-* `export DISPLAY=:0` (For headless system with X-Server)
+* `export DISPLAY=:0` (For [[headless system with X-Server|Headless-System-with-X-Server]])
 
 In order to allow allocation of large amount of pinned memory you need to set the following limits in Linux:
 * `ulimit -v unlimited`
