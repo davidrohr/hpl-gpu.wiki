@@ -259,6 +259,8 @@ for i in $INTELPATH/tbb/lib/intel64/gcc4.4/libtbb*; do ln -s $i; done
 
 ## Part 13: Compiling CALDGEMM and HPL-GPU
 
+This howto assumes that we want to build the OpenCL backend of CALDGEMM, which means that boch CALDGEMM and HPL-GPU must link against OpenCL (`libOpenCL.so`). The standard config files that are provided assume the AMD OpenCL SDK and will files will search for for the libs in `$AMDAPPSDKROOT/lib/x86_64`. If your configuration differs, you will have to adapt the build scripts.
+
 * First, we have to setup the CALDGEMM configuration files:
 <pre>
 cd $HOME/caldgemm
