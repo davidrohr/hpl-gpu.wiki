@@ -7,6 +7,8 @@ See <https://github.com/davidrohr/hpl-gpu/wiki> for detailed and up to date info
 
 The [[How-to|Howto]] provides a detailed tutorial, how to configure, build, tune and run HPL-GPU and CALDGEMM.
 
+Join us in [[##caldgemm|<irc://chat.freenode.net:6665/##caldgemm>]] on IRC our use the [[CALDGEMM mailing list|<https://compeng.uni-frankfurt.de/mailman/listinfo/caldgemm>]] if you have questions.
+
 ## Requirements
 
 This software requires the CALDGEMM library available from http://code.compeng.uni-frankfurt.de/projects/caldgemm HPL-GPU assumes a link to caldgemm inside its top directory and this link must be called caldgemm.
