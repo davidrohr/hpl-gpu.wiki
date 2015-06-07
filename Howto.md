@@ -50,7 +50,7 @@ git clone https://github.com/davidrohr/caldgemm.git
 git clone https://github.com/davidrohr/hpl-gpu.git
 </pre>
 
-* CALDGEMM comes with an example script for the environment: [caldgemm_setenv.sh.sample](<https://github.com/davidrohr/caldgemm/blob/master/environment/caldgemm_setenv.sh.sample>). If you leave all directories as they are in this howto, you can just use this script as is. Otherwise, please change the script accordingly.
+* CALDGEMM comes with an example script for the environment: [caldgemm_setenv.sh.sample](<https://github.com/davidrohr/caldgemm/blob/master/environment/caldgemm_setenv.sh.sample>). If you leave all directories as they are in this howto, you can just use this script as is. Otherwise, please change the script accordingly. The section [[Environment Variables]] contains a description of all relevant variables.
 
   * To bring the script in place:
 <pre>cp $(HOME)/caldgemm/environment/caldgemm_setenv.sh.sample $(HOME)/caldgemm_setenv.sh´</pre>
