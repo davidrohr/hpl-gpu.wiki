@@ -48,9 +48,15 @@ You need to set the following environment variables.
 * export MKL_PATH=[Install Path of Intel MKL]
 * export ICC_PATH=[Install Path of Intel Compiler (for libs)]
 
-In addition, we suggest the following settings:
+In addition, we suggest the following settings, depending on your configuration:
 * export GPU_FORCE_64BIT_PTR=1 (Use 64Bit Ptrs on AMD GPU)
+
+  With newer driver versions the default is 64 bit on a 64 bit host. In that case, this setting is obsolete.
+
 * export GPU_NUM_COMPUTE_RINGS=1 (Setting for AMD GPUs)
+
+  This settings prohibits the execution of multiple concurrent kernels on AMD GPUs. Due to cache thrashing,  concurrent
+
 * export DISPLAY=:0 (For headless system with X-Server needed)
 
 In order to allow allocation of large amount of pinned memory you need to set the following limits in Linux:
