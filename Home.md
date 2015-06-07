@@ -41,7 +41,7 @@ List of Requirements:
  * Optional (The build process will try to download and install TBB if it is not available in the source tree. As long as the computer that builds HPL has internet access you do not have to worry about installing TBB.)
  * Required for improved swaps for which you ironically currently need an AMD CPU.
 
-You need to set the following environment variables (Please refer to [Environment Variables] for details.
+You need to set the following environment variables (Please refer to [[Environment Variables]] for details.
 
 * `export AMDAPPSDKROOT=[Root of AMD APP SDK]`
 * `export OPENMPIPATH=[Install Path of OpenMPI]`
