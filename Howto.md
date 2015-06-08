@@ -27,7 +27,10 @@ We will install HPL for the user called `hpluser`. Make sure that this user exis
 
 As a next step, we will have to set up the environment. This refers to hardware and software environment. We will setup environment variables pointing to all the software packages (these are needed by the build process), some environment variables related to GPUs and to the X server, and we set certain `ulimit` values correctly to allow large memory allocation.
 
-* If you have an Intel CPU, you should disable HyperThreading in the BIOS before running CALDGEMM or HPL-GPU. Otherwise, the thread-pinning routinges might get confused.
+* In some cases, if you have an Intel CPU, you should disable HyperThreading in the BIOS before running CALDGEMM or HPL-GPU. Otherwise, the thread-pinning routinges might get confused.
+  * If you use the CAL backend, or if you use the OpenCL backend without GPU_C option (see [[CALDGEMM Command Line Options]]), you should disable HyperThreading.
+  * If you use GotoBLAS as BLAS library, you should disable Hyperthreading.
+  * If you use Intel MKL of 2015 or later, CUDA or OpenCL Backend with GPU_C, and run on a Haswell system, it is suggested to enable HyperThreading.
 
 * CALDGEMM and HPL-GPU rely on anonymous huge pages for huge pages allocation.
   * Please make sure that "Transparent Hugepage Support" in the Linux kernel is enabled and the policy defaults to always (available as from 2.6.28).
