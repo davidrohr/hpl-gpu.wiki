@@ -57,7 +57,7 @@ In order to allow allocation of large amount of pinned memory you need to set th
 * `ulimit -m unlimited`
 * `ulimit -l unlimited`
 
-In addition, it is strongly suggested to disable the Intel HyperThreading feature if available.
+Older versions of HPL-GPU required HyperThreading to be deactivated. With the current version, if you use either CUDA or OpenCL Runtime, Intek MKL from 2015, and a Haswell-CPU, it is suggested to activate HyperThreading.
 
 ## Building
 
