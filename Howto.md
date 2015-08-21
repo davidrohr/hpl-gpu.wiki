@@ -218,12 +218,13 @@ If you do not want to use the CPU backend of CALDGEMM (which you probably do not
 To obtain best performance with the OpenCL backend, you need a 3rd party library with an optimized DGEMM kernel for your particular GPU. These libraries are usually provided as binary files from the vendor.
 
 In our example, we use binary DGEMM kernels provided by AMD for the Tahiti and Hawaii GPU families. For convenience, the shared object file with the kernels is shipped with CALDGEMM in the directory `3rd_party_dgemm_kernels`. Please copy that file to the lib directory created:
-<pre> cp $HOME/hpl/caldgemm/3rd_party_dgemm_kernels/amd_dgemm_2015_08_05/amddgemm.so
-To obtain the kernels for AMD Tahiti and AMD Hawaii family GPUs, please download the library here: MISSING!!!
+<pre> cp $HOME/caldgemm/3rd_party_dgemm_kernels/amd_dgemm_2015_08_05/amddgemm.so $HOME/lib</pre>
 
-In certain cases, a special OpenCL runtime is also required to run this kernel. This special OpenCL runtime should come with the library.
+For other GPUs, the kernel binary must be provided by the veondor
+  * In certain cases, a special OpenCL runtime is also required to run this kernel. This special OpenCL runtime should come with the library.
+  * Please download the library and unpack all contained files to `$HOME/lib`.
 
-Please download the library and unpack all contained files to `$HOME/lib`.
+Alternatively, you can create you own DGEMM kernel. There is an example in `3rd_party_template` in the caldgemm repository.
 
 ##Part 9: Install AMD Display Library (ADL) (Optional)
 
