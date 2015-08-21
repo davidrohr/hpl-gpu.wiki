@@ -13,10 +13,10 @@
 #############################################################################################################
 
 #Custom CALDGEMM Parameters:
-HPL_PARAMDEFS:
+#HPL_PARAMDEFS: 
 
 #In case the selected backend is OpenCL, this setting chooses the 3rd party library file that provides the OpenCL kernels.
-HPL_PARAMDEFS: -Ol amddgemm_hawai.so
+HPL_PARAMDEFS: -Ol amddgemm.so
 
 #This sets the GPU ratio, i.e. the fraction of the workload performed by the GPU. The following options exist: 1.0: All work performed by GPU, 0.0 <= GPURatio < 1.0: Fixed setting of
 #GPU Ratio, -1.0: Fully automatic GPU Ratio calculation, -1.0 < GPURatio < 0.0: This defines the negative initial GPU Ratio: during runtime the ratio is then dynamically adapted. This
@@ -24,7 +24,7 @@ HPL_PARAMDEFS: -Ol amddgemm_hawai.so
 #case a negative initial setting is suggested. Please see also the advence GPURatio options below.
 HPL_PARAMDEFS: -j 1.0
 
-#This defines the CPU core used for the management thread (-K) and for the broadcast thread (-Kb: -1 = MPI affinity). If unset this is autodetected.
+#This defines the CPU core used for the management thread (-K) and for the broadcast thread (-Kb: -2 = MPI affinity). If unset this is autodetected.
 HPL_PARAMDEFS: -K 0 -Kb -2
 
 #Local matrix size for which alternate lookahead is activated. Usualy you want to leave this infinitely high. For optimized efficiency, always activate.
@@ -34,6 +34,10 @@ HPL_PARAMDEFS: -Ca 10000000
 #Use the fast random number generator (faster initialization of the program, should be disabled for official runs)
 #0: Disabled, 1: Only fast initialization (cannot verify), 2: Fast Initialization and Verification (defaul)
 #HPL_FASTRAND: 2
+
+#You can set several thresholds. If the remaining global matrix dimension is above the n-th threshold, the current NB for the next iteration is multiplied by the n-th multiplier
+#HPL_NB_MULTIPLIER_THRESHOLD: 20000;10000
+#HPL_NB_MULTIPLIER: 3;2
 
 #############################################################################################################
 #All the following are optional tuning options
@@ -63,8 +67,8 @@ HPL_PARAMDEFS: -Ca 10000000
 #HPL_PARAMDEFS: -tr -1
 
 #In multi-node runs, the factorization causes significant CPU load on some but not all nodes. Caldgemm tries to take this into accound for automatic gpu ratio calculation, but sometimes this fails.
-#In this case, the following setting can define a minimum GPU ratio (GPURatioDuringFact) in iterations where the node performs the factorization.
-#See also -jm (GPURatioMax), -jt (GPURatioMarginTime), -js (GPURatioMarginTimeDuringFact), -jl (GPURatioLookaheadSizeMod), -jp(GPURatioPenalties), -jq(GPURatioPenaltyFactor).
+#In this case, the following setting can define a minimum GPU ratio (GPURatioDuringFact, -jf) in iterations where the node performs the factorization.
+#See also -jm (GPURatioMax), -jt (GPURatioMarginTime), -js (GPURatioMarginTimeDuringFact), -jl (GPURatioLookaheadSizeMod), -jp (GPURatioPenalties), -jq (GPURatioPenaltyFactor).
 #If you do not want them to interfere with ratio calculation, set them all to 0!
 #HPL_PARAMDEFS: -jf 0.9
 
@@ -73,11 +77,15 @@ HPL_PARAMDEFS: -Ca 10000000
 #HPL_CALDGEMM_ASYNC_FACT_DGEMM: 2000000
 #HPL_CALDGEMM_ASYNC_FACT_FIRST
 #HPL_PARAMDEFS: -Oa
+#HPL_PARAMDEFS: -Or 480 //Can be handled by HPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM in Make.Generic.Options file
 
 #Same as above, but for the large Update-DTRSM (and DTRSM inside the factorization below). Optimal value for performance and efficiency is usually identical. Value must be tuned manually.
+#(You can use HPL_CALDGEMM_ASYNC_DTRSM_MIN_NB in combination with HPL_NB_MULTIPLIER to disable the async dtrsm below a certain NB).
 #HPL_CALDGEMM_ASYNC_DTRSM: 70000
 #HPL_PARAMDEFS: -Od
 #HPL_CALDGEMM_ASYNC_FACT_DTRSM: 0
+HPL_CALDGEMM_ASYNC_DTRSM_MIN_NB: 2400
+#HPL_PARAMDEFS: -Os 512 //See -Or above
 
 #Preallocate some data to avoid unnecessary dynamic mallocs, define number of BBuffers to save memory. PreallocData should be larger than local matrix size / Nb. max_bbuffers should be larger than local matrix size / (Number of GPUs * Nb).
 #HPL_PARAMDEFS: -Op 60 -bb 17
@@ -86,5 +94,5 @@ HPL_PARAMDEFS: -Ca 10000000
 #HPL_PARAMDEFS: -Cm 2000000
 
 #Enable (default) / disable HPL warmup iteration
-#HPL_WARMUP 
+#HPL_WARMUP
 </pre>
