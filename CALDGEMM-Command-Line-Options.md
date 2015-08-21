@@ -368,6 +368,10 @@ For internal testing only.
 Set alternate lookahead threshold. Alternate lookahead mode will be used as soon as matrix_n (the
 HPL-GPU value matrix_n becomes smaller than <int>.
 
+* `-Cm <int>` (default: 0 / disabled) (HPL-GPU Setting) )`Config->MinimizeCPUPart`)
+
+Minimize CPU part as soon as matrix size below threshold <int>.
+
 * `-P <int>` (default: not used) (`dgemm_bench` specific)
 
 LDA=LDB=LDC = val for HPL like memory. Forces the leading dimension of the matrices to a specific value.
