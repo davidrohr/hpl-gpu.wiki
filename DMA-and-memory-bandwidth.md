@@ -77,3 +77,5 @@ Platform 0 Device   6: ZeroCopy/Strided   -  to GPU:  0.000 GB/s (0.000 s)  -  t
 Platform 0 Device   7: ZeroCopy/Strided   -  to GPU:  0.000 GB/s (0.000 s)  -  to Host:  0.000 GB/s (0.000 s)  -  bidir: 14.113 GB/s (0.171 s)  -  MaxFlop  3612.924
 Platform 0 Device all: ZeroCopy/Strided   -  to GPU:  0.000 GB/s (0.000 s)  -  to Host:  0.000 GB/s (0.000 s)  -  bidir: 60.466 GB/s (0.320 s)  -  MaxFlop 15479.182
 </pre>
+
+The transfer mode that is used by HPL is Buffer/Strided (or in case you use the `-o c` option, it is ZeroCopy/Strided). Have a look the bidirectional measurements for a single GPU and the aggregate measurement for all GPUs in a system. In our example, we have 8 GPUs, and the aggregate Buffer/Strided bandwidth is around 57 GB/s. Memtest also prints a column `MaxFlop`, which is the maximum achievable DGEMM performance by reason of available system memory and PCI express bandwidth for a blocking factor NB = 2048. The MaxFlops go linear in NB, i.e. if you want to employ NB = 4096, you can multiply the result by 2.
