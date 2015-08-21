@@ -230,6 +230,7 @@ HPL_NB_MULTIPLIER: 3;2
 </pre>
 This would increase Nb by a factor of three for matrix sizes above 20000 and by a factor of two above 10000.
 
+The optimal points in time to switch NB must be determined experimentally, in the same way as for the asynchronous DGEMM and DTRSM.
 
 ------------------------
 # 5) Reference Information
@@ -242,7 +243,7 @@ As a rough guideline, you can reach:
 * With lookahead enabled, and reasonable large matrix size, performance loss in HPL compared to DGEMM is in the order of 10% for a reasonable large matrix.
 * The loss when going from a single node to an multi-node MPI run is usually between 5% and 10%.
 
-In the HPL-GPU repository, there is a couple of reference configuration files optimized for several systems we have set up:
+In the HPL-GPU repository (`/setup` direcotry), there are a couple of reference configuration files optimized for several systems we have set up:
 * `Make.openSUSE113_caldgemm_GotoBLAS_AMD` Single AMD Cypress GPU / Dual-socket AMD Magny-Cours CPU (as in the LOEWE-CSC cluster), using the CAL backend.
 * `Make.openSUSE113_MultiGPU` AMD Platform, Cypress or Cayman GPU series, multiple GPUs (2 or 3), CAL backend.
 * `Make.openSUSE_caldgemm_MKL_MultiGPU_SandyBridge` Intel platform, multiple GPUs, CAL backend.
