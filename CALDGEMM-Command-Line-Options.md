@@ -537,6 +537,10 @@ Threshold for the minimum matrix size when the GPU is used for DGEMM in async si
 
 Threshold for the minimum matrix size when the GPU is used for DTRSM in async side queue.
 
+* `-Od` (default: disabled) (OpenCL Runtime Only) (`Config->AsyncDTRSM`)
+
+Use the async side queue (available via `-Oa` flag also for async DTRSM calls.
+
 * `-Ox` (default: disabled) (`Config->CPUInContext`) (OpenCL Runtime Only)
 
 Do not place the CPU in the OpenCL Context (if possible at all). Some OpenCL runtimes require the CPU in the context for large memory allocation. On the other hand, this can cause the allocation of addiotional unused resources.
