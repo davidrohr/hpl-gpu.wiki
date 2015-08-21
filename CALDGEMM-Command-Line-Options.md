@@ -420,9 +420,13 @@ Pin the GPU device runtime threads to CPU core <int>. Use -2 to use the same cor
 thread. This is the default, as this frees the other cores for concurrent DGEMM execution. Set to -1 to
 allow the device runtime to utilize all CPU cores (which is the default of the device runtimes).
 
-* `-K  <int>` (default: none) (`Config->PinMainThread`)
+* `-K  <int>` (default: -1 / none) (`Config->PinMainThread`)
 
-Pin GPU main thread for DMA handling to core <int>
+Pin GPU main thread for DMA handling to core <int>.
+
+* `-Kb  <int>` (default: -1 / autodetect) (`Config->PinBroadcastThread`)
+
+Pin the broadcast thread, that does all the MPI calls, to core <int>.
 
 * `-Gx <int>` (default: not used) (`Config->GPUMapping`)
 
