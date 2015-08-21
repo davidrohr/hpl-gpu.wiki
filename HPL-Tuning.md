@@ -35,6 +35,8 @@ For boolean settings, you can just use PARAMETERNAME without colon and the setti
 # 2) Tuning
 ---------
 
+Preliminary: Check the [[DMA and memory bandwidth]]!
+
 ## 2a) DGEMM Tuning
 ----------------
 
