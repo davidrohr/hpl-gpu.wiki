@@ -242,6 +242,16 @@ As a rough guideline, you can reach:
 * With lookahead enabled, and reasonable large matrix size, performance loss in HPL compared to DGEMM is in the order of 10% for a reasonable large matrix.
 * The loss when going from a single node to an multi-node MPI run is usually between 5% and 10%.
 
+In the HPL-GPU repository, there is a couple of reference configuration files optimized for several systems we have set up:
+* `Make.openSUSE113_caldgemm_GotoBLAS_AMD` Single AMD Cypress GPU / Dual-socket AMD Magny-Cours CPU (as in the LOEWE-CSC cluster), using the CAL backend.
+* `Make.openSUSE113_MultiGPU` AMD Platform, Cypress or Cayman GPU series, multiple GPUs (2 or 3), CAL backend.
+* `Make.openSUSE_caldgemm_MKL_MultiGPU_SandyBridge` Intel platform, multiple GPUs, CAL backend.
+* `Make.SANAM_Multi-Node_Efficiency-Optimized`, `Make.SANAM_Multi-Node_Performance-Optimized`, `Make.SANAM_Single-Node_Efficiency-Optimized`, `Make.SANAM_Single-Node_Performance-Optimized`: Setup used for the Sanam cluster (single and multi node) (efficiency or performance optimized) (quad GPU system (2 * FirePro S10000), Intel Sandy Bridge), CAL backend.
+* `Make.SANAM_Single-Node_OpenCL` Similar to above, but with OpenCL backend.
+* `Make.Lattice-CSC_CPU-and-GPU`: Lattice-CSC, performance optimized (Ivy-Bridge and 4 * AMD FirePro S9150 GPU), OpenCL Backend.
+* `Make.Lattice-CSC_Multi-Node_Efficiency-Optimized`, `Make.Lattice-CSC_Single-Node_Efficiency-Optimized`: Lattice-CSC, efficiency optimized, for a single and for multiple nodes, OpenCL backend.
+* `example_config_asus-esc-8000_haswell_8-gpu-firepro-s9150_performance_optimized`: Sample config using the new generic runtime configuration for a test setup with an ASUS ESC8000 (Haswell-EP) and 8 GPUs (FirePro S9150), OpenCL backend.
+
 ----------------------------
 # 6) Other rarely used options
 ----------------------------
