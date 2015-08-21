@@ -65,12 +65,12 @@ git clone https://github.com/davidrohr/hpl-gpu.git
 
 ## Part 3: GPU Driver
 
-In case of an AMP GPU, download the GPU driver from <http://support.amd.com/de-de/download>. For FirePro GPU cards, you need driver version *14.502.x* or newer. Download this driver to `/home/hpluser/tmp`. In the example, the driver file is called `amd-driver-installer-14.502-150406a-182396E-Retail_End_User-x86.x86_64.run`.
+In case of an AMP GPU, download the GPU driver from <http://support.amd.com/de-de/download>. For FirePro GPU cards, you need driver version *14.502.x* or newer. AMD Drivers are available from <http://support.amd.com/en-us/download>. Download this driver to `/home/hpluser/tmp`. We are using driver version 14.502.1040 (`14.502.1040-linux-cert-retail.zip`) which contains the driver installer file if you unpack it. In our example, the driver file is called `amd-driver-installer-14.502.1040-x86.x86_64.run`.
 * Build the proper RPM package for the SuSE distribution. You can get a list of all packages with the `--listpkg` option:
 <pre>cd $(HOME)/tmp
-./amd-driver-installer-14.502-150406a-182396E-Retail_End_User-x86.x86_64.run --listpkg</pre>
+./amd-driver-installer-14.502.1040-x86.x86_64.run --listpkg</pre>
 * From the listed packages, we select select `SuSE/SUSE132-AMD64` for *OpenSuSE 13.2* and build the RPMs:
-<pre>./amd-driver-installer-14.502-150406a-182396E-Retail_End_User-x86.x86_64.run --buildpkg SuSE/SUSE132-AMD64</pre>
+<pre>./amd-driver-installer-14.502.1040-x86.x86_64.run --buildpkg SuSE/SUSE132-AMD64</pre>
 * Now, we can install the driver:
 <pre>zypper install --force fglrx*.rpm</pre>
 * For AMD GPUs, we have to create a proper X-config and set a variable to allow large OpenCL buffers (We rename the old x-config beforehand in order to start really from scratch because `aticonfig --initial` sometimes has problems with this):
