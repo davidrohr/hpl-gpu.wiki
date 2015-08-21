@@ -6,6 +6,9 @@
 #interface. In this case, both variants are provided for reference, the new interface outcommented as "#NEW#"
 #############################################################################################################
 
+#Any custom options here
+#HPL_DEFS      += 
+
 #This option defines whether HPL-GPU is compiled with MPI for multi-node support
 HPL_CONFIG_MPI = 0
 
@@ -22,16 +25,21 @@ HPL_DEFS     += -DHPL_MPI_AFFINITY="{1}"
 #All the following are optional tuning options
 #############################################################################################################
 
+#Use Link time optimization and agressive compiler optimization flags
+HPL_USE_LTO   = 1
+#HPL_AGGRESSIVE_OPTIMIZATION = 1
+
 #This setting links HPL to libcpufreq, allowing to change CPU frequencies during runtime. This can be used to obtain better efficiency.
 #HPL_DEFS     += -DHPL_CPUFREQ
 
 #These settings cal alter certain parameters during runtime. The first setting is insider HPL, the second for CALDGEMM parameters. The example alters the CPU frequency over time and disables some GPUs towards the end for better efficiency.
 #HPL_DEFS     += -DHPL_CUSTOM_PARAMETER_CHANGE="if (j == startrow) setcpufreq(3000000, 3000000);"
 #HPL_DEFS     += -DHPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM="cal_dgemm->SetNumberDevices(global_m_remain < 25000 ? 1 : (global_m_remain < 35000 ? 2 : (global_m_remain < 50000 ? 3 : 4)));if (curcpufreq >= 2200000 && global_m_remain > 100000) setcpufreq(2200000, 1200000); else if (global_m_remain < 50000 && global_m_remain >= 50000 - K) setcpufreq(2700000, 1200000); else if (global_m_remain < 70000 && global_m_remain >= 70000 - K) setcpufreq(2400000, 2400000); else if (global_m_remain < 85000 && global_m_remain >= 85000 - K) setcpufreq(2200000, 2200000); else if (global_m_remain < 95000 && global_m_remain >= 95000 - K) setcpufreq(2000000, 2000000);"
+#HPL_DEFS      += -DHPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM="if (factorize_first_iteration) {cal_info.AsyncDGEMMThreshold = 256;} else if (global_m_remain < 152000) {cal_info.AsyncDGEMMThreshold = 480;} else if (global_m_remain < 204000) {cal_info.AsyncDGEMMThreshold = 1920;} else {cal_info.AsyncDGEMMThreshold = 3840;}"
 
 #As above, but this time we modify some factorization parameters over time. (Relevant for older AMD processors)
 #HPL_DEFS     += -DHPL_CUSTOM_PARAMETER_CHANGE="ALGO->nbmin = j > 45000 ? 64 : 32;"
 
 #Temperature threshold when run is aborted. Requires CALDGEMM to be compiled with ADL support.
-#HPL_DEFS     += -DHPL_GPU_TEMPERATURE_THRESHOLD=92. 
+#HPL_DEFS     += -DHPL_GPU_TEMPERATURE_THRESHOLD=92.
 </pre>
