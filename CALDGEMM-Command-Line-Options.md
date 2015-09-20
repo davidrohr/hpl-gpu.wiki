@@ -648,3 +648,9 @@ Maximum allowed GPU temperature (check applied after one caldgemm iteration, mea
 The CALDGEMM config allow the SlowCPU option which should be used when the CPU is comparably slow compared
 to the GPU. It deactivates 2nd and 3rd phase runs and adjusts the tiling size to minimize the 1st phase
 CPU run.
+
+`SetNumberDevices(int)`: 
+Allows the reduction of used GPU devices during runtime.
+
+`AsyncSideQueueUseInactiveDeviceSet`: (default: disabled)
+If GPUs were disabled via SetNumberDevices for the main queue, the async side queue will use these disabled devices
