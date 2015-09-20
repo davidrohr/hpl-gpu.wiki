@@ -157,6 +157,14 @@ devices.
 
 Maximal number of devices to use. Setting -Y greater than zero requires -y to be -1
 
+* `-Ya <int>` (default: 8) (`Config->NumActiveDevices`)
+
+Use only <int> device as active devices in main queue. Must be smaller than -Y. Other devices can be used for async side queue.
+
+* `-Yu` (default: disabled) (`Config->AsyncSideQueueUseInactiveDeviceSet`)
+
+If GPUs were disabled via SetNumberDevices for the main queue, the async side queue will use these disabled devices
+
 * `-bb <int>` (default: 0 = autodetection) (`Config->max_bbuffers`)
 
 Maxumum number of allowed bbuffers. In many cases, mostly for OpenCL autodetection might not
@@ -653,7 +661,3 @@ CPU run.
 * `SetNumberDevices(int)`: 
 
 Allows the reduction of used GPU devices during runtime.
-
-* `AsyncSideQueueUseInactiveDeviceSet`: (default: disabled)
-
-If GPUs were disabled via SetNumberDevices for the main queue, the async side queue will use these disabled devices
