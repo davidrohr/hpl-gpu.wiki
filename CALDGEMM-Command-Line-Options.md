@@ -639,18 +639,21 @@ As an example, -* -1 -[ 100000 -UA0 0 -UA1 0 -UA2 10 -UA3 10 -UB0 0 -UB1 1 -UB2 
 0 and 10, with core 0 handling gpus 0 and 1.
 
 * `-] <int>` (default: disabled) (AMD GPUs only, uses ADL library) (`dgemm_bench` specific)
+
 Maximum allowed GPU temperature (check applied after one caldgemm iteration, meaningfull in combination with -R)
 
 
 
 ### Other CALDGEMM Options:
 
-The CALDGEMM config allow the SlowCPU option which should be used when the CPU is comparably slow compared
+* The CALDGEMM config allow the SlowCPU option which should be used when the CPU is comparably slow compared
 to the GPU. It deactivates 2nd and 3rd phase runs and adjusts the tiling size to minimize the 1st phase
 CPU run.
 
-`SetNumberDevices(int)`: 
+* `SetNumberDevices(int)`: 
+
 Allows the reduction of used GPU devices during runtime.
 
-`AsyncSideQueueUseInactiveDeviceSet`: (default: disabled)
+* `AsyncSideQueueUseInactiveDeviceSet`: (default: disabled)
+
 If GPUs were disabled via SetNumberDevices for the main queue, the async side queue will use these disabled devices
