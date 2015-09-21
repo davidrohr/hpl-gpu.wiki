@@ -436,6 +436,10 @@ Pin GPU main thread for DMA handling to core <int>.
 
 Pin the broadcast thread, that does all the MPI calls, to core <int>.
 
+* `-KN  <int>` (default: -1 / autodetect) (`Config->ForceNumCPUThreads`)
+
+Set the number of CPU cores used to <int>.
+
 * `-Gx <int>` (default: not used) (`Config->GPUMapping`)
 
 Use CPU cored given for GPU x. The merge threads will use the next cores, ie -G1 12 will do dividebuffer
