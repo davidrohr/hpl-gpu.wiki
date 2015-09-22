@@ -440,6 +440,10 @@ Pin the broadcast thread, that does all the MPI calls, to core <int>.
 
 Set the number of CPU cores used to <int>.
 
+* `-KG  <int>` (default: -2 / disabled) (`Config->SpawnGPUThread`)
+
+Spawn a GPU thread instead of a cblas thread, and perform cblas calls from calling thread. -2: disabled (default), -1: enabled, >= 0: define the CPU core to pin the caller thread to (PinMainThread will affect the GPU thread!)
+
 * `-Gx <int>` (default: not used) (`Config->GPUMapping`)
 
 Use CPU cored given for GPU x. The merge threads will use the next cores, ie -G1 12 will do dividebuffer
