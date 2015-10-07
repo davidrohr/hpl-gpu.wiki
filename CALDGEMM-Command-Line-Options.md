@@ -444,7 +444,7 @@ Set the number of CPU cores used to <int>.
 * `-KO  <int>` (default: 0) (`Config->CPUCoreOffset`)
 
 Offsets all CPU core pinnings by this value, i.e. this number is added to all pinnings.
-This can be used when two mpi processes (ranks) run on the same node to shift the cores used by the second process.
+This can be used when two mpi processes (ranks) run on the same node to shift the cores used by the second process. Consider that this will also affect the linpack broadcast cpu core, so setting -Kb -2 in HPL will likely result in incorrect pinning.
 
 * `-KG  <int>` (default: -2 / disabled) (`Config->SpawnGPUThread`)
 
