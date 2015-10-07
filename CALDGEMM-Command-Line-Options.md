@@ -361,6 +361,10 @@ Use FinishDGEMM to wait for the operation to finish!
 
 Marks a position in terms of matrix_n where the pipeline can check whether the DGEMM has already passied this possition via `WaitForCALDGEMMProgress(n)`.
 
+* `-Ab` (default: disabled) (`Config->PipelineDoubleBuffer`)
+
+Activating the double buffer doubles all GPU buffers for A, B, and C matrices. This allows a better overlap of two pipelined DGEMM cals because the second dgemm does not have to wait for the first dgemm to free all buffers before it can start. The performance impact is small with only around 0.5 to 1% and in contrast this option essentially doubles the GPU memory requirements. Still, as CALDGEMM does usually not need that much GPU memory, you should activate this when enough memory is available. In case you run low on GPU memory, this is the first option to deactivate.
+
 * `-L` (default: disabled) (`dgemm_bench` specific)
 
 Memory Organisation like in HPL (LINPACK). Do not pack the A, B, C matrices together but use a
