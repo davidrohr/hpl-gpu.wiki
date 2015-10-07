@@ -441,6 +441,11 @@ Pin the broadcast thread, that does all the MPI calls, to core <int>.
 
 Set the number of CPU cores used to <int>.
 
+* `-KO  <int>` (default: 0) (`Config->CPUCoreOffset`)
+
+Offsets all CPU core pinnings by this value, i.e. this number is added to all pinnings.
+This can be used when two mpi processes (ranks) run on the same node to shift the cores used by the second process.
+
 * `-KG  <int>` (default: -2 / disabled) (`Config->SpawnGPUThread`)
 
 Spawn a GPU thread instead of a cblas thread, and perform cblas calls from calling thread. -2: disabled (default), -1: enabled, >= 0: define the CPU core to pin the caller thread to (PinMainThread will affect the GPU thread!)
