@@ -163,7 +163,7 @@ Use only <int> device as active devices in main queue. Must be smaller than -Y. 
 
 * `-Yu` (default: disabled) (`Config->AsyncSideQueueUseInactiveDeviceSet`)
 
-If GPUs were disabled via SetNumberDevices for the main queue, the async side queue will use these disabled devices
+If GPUs were disabled via SetNumberDevices for the main queue, the async side queue will use these disabled devices instead of the active devices of the main queue. This improves the parallelism and allows better exploitation of all available devices.
 
 * `-bb <int>` (default: 0 = autodetection) (`Config->max_bbuffers`)
 
@@ -179,26 +179,23 @@ Print lots of debug output
 Enable Multithreading. You definitely want to activate this. For some internal reasons, this
 is a prerequisite to use multiple GPUs. MultiThreading means asynchronous processing of pre-/
 postprocessing (required if GPU_C = 1 (-Oc parameter)). In addition, it is required for
-asynchronous factorization, broadcase, etc. in HPL-GPU.
+asynchronous factorization, broadcast, etc. in HPL-GPU.
 
 * `-Z` (default: disabled) (`Config->MultiThreadDivid`)
 
-Enabld Multithreading for DivideBuffer as well. Requires -z. Only valid for multiple GPUs. Use
--Gx to set CPUs for GPU pre/postprocessing!.
+Enabld Multithreading for DivideBuffer as well. Requires -z. Only valid for multiple GPUs and only when GPU_C is set to 0. Use -Gx to set CPUs for GPU pre/postprocessing!.
 
 * `-b` (default: disabled) (`dgemm_bench` specific)
 
-Enable internal benchmarking mode.
-Used for internal testing.
+Enable internal benchmarking mode. Used for internal testing.
 
 * `-c` (default: disabled) (`Config->UseCPU`)
 
-Use CPU for DGEMM. You can supply -g as well to use both CPU and GPU. Supplying neither of them
-will use GPU only.
+Use CPU for DGEMM. You can supply -g as well to use both CPU and GPU. Supplying neither of them will use GPU only.
 
 * `-g` (default: enabled if and only if -c is disabled) (`Config->UseGPU`)
 
-Use GPU for DGEMM. You can supply -g as well to use both CPU and GPU. Supplying neither of them
+Use GPU for DGEMM. You can supply -g as well to use both CPU and GPU. Supplying neither of them 
 will use GPU only.
 
 * `-f` (default: disabled) (`dgemm_bench` specific)
