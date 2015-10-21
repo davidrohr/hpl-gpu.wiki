@@ -529,15 +529,19 @@ DGEMM kernels at the same time. This settings uses OpenCL events to enforce seri
 kernels. It does not work well, and should not be used. It is better to enforce serialization on the driver
 side, e.g. on AMD cards via GPU_NUM_COMPUTE_RINGS=1 env variable.
 
-* `-Oq` (default: disabled) (OpenCL Runtime only, CUDA support planned) (`Config->SimpleGPUQueuing`)
+* `-Oq` (default: disabled) (`Config->SimpleGPUQueuing`)
 
 Use simple GPU Queuing for OpenCL. This comes with less overhead, so it is generally better for the GPU.
 But it is incompatible with GPU_C = 0 (-Oc option). If you use -Oc 1, you should also enable this. This
 enforces the Improved Scheduler (-X option)
 
-* `-OQ` (default: disabled) (OpenCL Runtime only, CUDA support planned) (`Config->AlternateSimpleQueuing`)
+* `-OQ` (default: disabled) (`Config->AlternateSimpleQueuing`)
 
 Different variant of simple queuint. The three command queues are not used in round-robin fashion, but one is used for kernels, one for transfers to, and one for transfers from the device. This is a different approach compared to the workaround with GPU_NUM_COMPUTE_RINGS=1, which avoids that two DGEMM kernels run at the same time. GPU_NUM_COMPUTE_RINGS must not be set when this option is used.
+
+* `-OM` (default: disabled) (`Config->AlternateSimpleQueuingMulti`)
+
+Another variant of the simple queuing. As in the alternate queuing, there are two queues dedicated to DMA transfer, but there are multiple queues for the kernels. Hence, this does not provide the workaround for AMD FirePro GPUs of HAWAI series, which perform better with -OQ only. However, other GPUs such as NVIDIA's can benefit from more parallelism and are possibly faster with -OM.
 
 * `-Op <int>` (default: disabled) (`Config->PreallocData`)
 
