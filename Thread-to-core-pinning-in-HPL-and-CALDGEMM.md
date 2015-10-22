@@ -20,6 +20,7 @@ Caldgemm Options:
  * `-Z` Multithreaded divide buffer
  * `-*` Parallel-DMA Mode
  * `-[` Grouped-DMA Mode
+ * `-:` NUMA Pinning
 
 HPL-GPU Options (For runtime configuration file):
 * `HPL_MPI_AFFINITY`: Pinning of MPI Runtime threads
@@ -67,3 +68,7 @@ When used in HPL-GPUs lookahead mode, CALDGEMM maintains a thread to perform the
 ### 7. MPI Runtime threads
 
 In the same way as the GPU runtime, also the MPI runtime will likely spawn some threads. Affinity for these threads is set via the `HPL_MPI_AFFINITY` HPL generic runtime option. `HPL_MPI_AFFINITY` can be set to a single or to multiple cores. As for the broadcast thread, it is best to choose core(s) on the CPU socket that connects the network adapter.
+
+### 8. BLAS Threads
+
+CALDGEMM will utilize all free CPU cores that are not used for above tasks for BLAS (Basic Linear Algeba Subprograms) such as Matrix Multiplication (DGEMM). You can exclude cores particularly with the `-@` option. Some BLAS libraries will automatically reduce the number of cores. Setting the `OMP_NUM_THREADS=n` environment variable will make CALDGEMM take all free CPU cores below n for BLAS. I.e. CALDGEMM will not run n BLAS threads, but make sure that it uses in total the cores 0 to n - 1. Alternatively, you can set `-KN n` which has the same effect. 
