@@ -6,9 +6,9 @@
 
 [[CALDGEMM dgemm_bench examples]]
 
-[[CALDGEMM Performance Optimization Guide (CAL OpenCL without GPU_C)]]
+[CALDGEMM Performance Optimization Guide (CAL OpenCL without GPU_C)](CALDGEMM-Performance-Optimization-Guide-(CAL---OpenCL-without-GPU_C))
 
-[[CALDGEMM Performance Optimization Guide (OpenCL CUDA)]]
+[CALDGEMM Performance Optimization Guide (OpenCL CUDA)](CALDGEMM-Performance-Optimization-Guide-(OpenCL---CUDA))
 
 [[Catalyst Driver Patch]]
 
