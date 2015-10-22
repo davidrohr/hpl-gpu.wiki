@@ -29,12 +29,17 @@ We will now go through these settings one after another and explain how to set t
 
 `-K <int>` sets the core for the main GPU thread. It should point to a CPU core on a CPU sockets whose processor connects the GPU via PCI-Express. In multi-GPU configuration, choose a socket that connects as many GPU cores as possible.
 
+`-UAx <int>` sets the CPU core that is used during allocation of buffers for GPU x. `-UAx` alone does not place a CPU thread on that core. Often, the core for allocation does not make a difference, but sometimes it can. It is best to take a core on the socket that connects the GPU x.
+
 Depending on your configuration, you will need one or multiple threads for the GPU:
  * CUDA Runtime, OpenCL runtime with `-Oc 1` (which is the suggested mode for OpenCL), or the CAL runtime without `-z` (which is not suggested) require only a single GPU-related thread. In that case, `-K` is all you have to set for the GPU part of caldgemm.
  * CAL runtime with `-z` (which is suggested) or OpenCL runtime with `-Oc 0` (which is usually worse than `-Oc 1` require multiple threads.
 
+In the fist case, you can skip this paragraph.
 In the second case where you need define multiple threads, proceed as following:
  * Depending on the setting, you will need threads for 3 tasks: Preprocessing (DivideBuffer), Postprocessing (MergeBuffer), and DMA.
  * By default, CALDGEMM will only use a single core for Preprocessing for all GPUs. This is the main GPU core set by `-K` parameter.
  * You can tell CALDGEMM to use multiple cores for Preprocessing with the `-Z` option. In that case, define the core to use for GPU x via `-Gx` parameter. Leave a GPU out to pin that GPU to the same core as `-K`. You can make multiple GPUs point to the same core and also set `-Gx` to the same core as `-K` for one or multiple GPUs. In that case, all the tasks assigned to this core will be merged in one thread. It is usefull to use `-Z` if you have multiple CPU sockets, and multiple GPUs connected to PCIe root complexes in different CPU sockets. In that case, choose one core per CPU socket, and pin Preprocessing for all GPUs connected to that socket to that core. For the socket where you place the main GPU thread (`-K`), use the same core.
- * 
+ * CALDGEMM uses n CPU cores for postprocessing per GPU. You can set n with the `-=` option, default is 2. For AMD CPUs you probably need 2, Intel CPUs work with 1. By default, CALDGEMM with take the preprocessing CPU core (`-Gx` if set, or `-K` if `-Gx` is not set for GPU x), and then cound cores upwards and take the first n cores for that GPU. CALDGEMM will not merge cores for different MergeBuffer threads. You can set the cores manually with the `-Ux` option. If n > 1, caldgemm will take n cores starting from `-Ux`.
+ * With Parallel-DMA mode (enabled by `-*`), CALDGEMM will run one DMA thread pre GPU. This DMA thread is pinned to the core set by `-UBx` parameter. It is allowed that for one GPU `-UBx` equals `-K` and in that case the main GPU thread will perform DMA tasks for this GPU.
+ * With the more elaborate Grouped-Parallel-DMA mode (enabled by `-[`) you can build groups of GPUs and use one DMA thread per group. The buffer allocation core for GPU x (set by `-UAx`) is used for this. All GPUs with the same `-UAx` setting use the same core for DMA. One of the groups may share a core with `-K` and the tasks are merged in one thread.
