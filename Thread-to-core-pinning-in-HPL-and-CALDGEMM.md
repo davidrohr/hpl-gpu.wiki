@@ -90,6 +90,10 @@ CALDGEMM can change the order of the pinning of BLAS threads, such that if the B
 
 In the following, we always assume the new Linux numbering.
 
+### 11. LASWP Cores
+
+Analogously to BLAS, HPL will use all free cores for LASWP. You can set the maximum number of LASWP threads by `HPL_NUM_LASWP_CORES`. It is good practice to relate this to `-KN` or `OMP_NUM_THREADS` environment variable respectively. However, the setting is different. `HPL_NUM_LASWP_CORES` directly defines the number of cores, while `-KN n` will use all free cores below n for BLAS.
+
 ### Examples and Suggestions
 
 In the following, we assume the following example configuration:
@@ -110,5 +114,6 @@ We only want one proprocessing and DMA thread per socket:
 `-K 0 -= 1 -G0 0 -G1 0 -G2 10 -G3 10 -UA0 0 -UA1 0 -UA2 10 -UA3 10 -U0 1 -U1 2 -U2 11 -U3 12` (using cores 0 to 2 and 10 to 12).
 
 ##### Example 3: 1 Single GPU thread with CUDA or OpenCL and `-Oc 1`
-Lets place the GPU device runtime thread on the same core as the main thread, and let us place broadcast and MPI threads on it HyperThreading twin
-`-K 0 -tr -2 -Kb -2` and `HPL_MPI_AFFINITY={20}`
+Lets place the GPU device runtime thread on the same core as the main thread, and let us place broadcast and MPI threads on it HyperThreading twin.
+This leaves 19 physical cores for BLAS and LASWP. We set
+`-K 0 -tr -2 -Kb -2 -KN 20` and `HPL_MPI_AFFINITY={20}` and `HPL_NUM_LASWP_CORES=19`.
