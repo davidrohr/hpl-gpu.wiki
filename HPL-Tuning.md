@@ -114,10 +114,12 @@ all NUMA nodes for this. It makes sence to place the MPI based process on the NU
 and `-DHPL_GPU_ALLOC_MAPPING` in Make.Generic.Options file.
 
 ## 2e) HyperThreading
-Hyperthreading usually has a negative effect and should be disabled by all means. If you cannot disable it, you can use
+On older systems, Hyperthreading usually has a negative effect and should be disabled by all means. If you cannot disable it, you can use
 the `-DHPL_GPU_EXCLUDE_CORES` parameter to exclude CPU cores from the run, such that only one virtual core per physical
 core participates. You can try the same for the Modules of AMDs bulldozer architecture. At least make sure that
 caldgemm threads / mpi threads do not run on the same module as BLAS threads.
+
+On new systems, this situation changes. As of the Intel Haswell CPU generation with Intel MKL 2015 BLAS library, there is literally no performance difference with and without HyperThreading. (See the [examples on the ESC8000](<https://github.com/davidrohr/hpl-gpu/tree/master/setup/example_config_asus-esc-8000_haswell_8-gpu-firepro-s9150_performance_optimized>) server with and without HyperThreading.) In particular with HyperThreading, thread pinning is important, as described in [[Thread to core pinning in HPL and CALDGEMM]]
 
 ---------------------------------
 # 3) Tuning for different scenarios
