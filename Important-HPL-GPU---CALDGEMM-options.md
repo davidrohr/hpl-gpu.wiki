@@ -1,1 +1,139 @@
 With the new dynamic configuration system, many options are automatically set, and almost everything can be configured at runtime. All options required for standard use are shown in the [compile time config sample](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic.Options>) and the [run time config sample](<https://github.com/davidrohr/hpl-gpu/blob/master/testing/ptest/HPL-GPU.conf>). This guide will go through all there relevant options in detail:
+
+<pre>
+#Any custom options here
+#HPL_DEFS      += 
+
+#This option defines whether HPL-GPU is compiled with MPI for multi-node support
+HPL_CONFIG_MPI = 0
+
+#This option defines the verbosity level of HPL-GPU. The setting ranges from 0 (no output) to 4 (very verbose), default is 3. For many-node runs the suggested setting is 1.
+HPL_CONFIG_VERBOSE = 3
+
+#Add git commit hashes to binary
+HPL_GIT_STATUS = 1
+
+#Select the backend for CALDGEMM, the default is opencl (possible options: cal, cuda, opencl, cpu
+HPL_CALDGEMM_BACKEND = opencl
+
+HPL_USE_LTO   = 1
+#HPL_AGGRESSIVE_OPTIMIZATION = 1
+
+#Use AVX LASPW implementation
+HPL_DEFS      += -DHPL_LASWP_AVX 
+
+#This setting links HPL to libcpufreq, allowing to change CPU frequencies during runtime. This can be used to obtain better efficiency.
+#HPL_DEFS     += -DHPL_CPUPOWER
+
+#These settings cal alter certain parameters during runtime. The first setting is insider HPL, the second for CALDGEMM parameters. The example alters the CPU frequency over time and disables some GPUs towards the end for better efficiency.
+#HPL_DEFS     += -DHPL_CUSTOM_PARAMETER_CHANGE="if (j == startrow) setcpufreq(3000000, 3000000);"
+#HPL_DEFS     += -DHPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM="cal_dgemm->SetNumberDevices(factorize_first_iteration || global_m_remain > 50000 ? 4 : (global_m_remain > 35000 ? 3 : (global_m_remain > 25000 ? 2 : 1)));if (curcpufreq >= 2200000 && global_m_remain > 100000) setcpufreq(2200000, 1200000); else if (global_m_remain < 50000 && global_m_remain >= 50000 - K) setcpufreq(2700000, 1200000); else if (global_m_remain < 70000 && global_m_remain >= 70000 - K) setcpufreq(2400000, 2400000); else if (global_m_remain < 85000 && global_m_remain >= 85000 - K) setcpufreq(2200000, 2200000); else if (global_m_remain < 95000 && global_m_remain >= 95000 - K) setcpufreq(2000000, 2000000);"
+#This second example alters the AsyncDGEMMThreshold with the remaining matrix size, and adepts the pipeline mid marker -Aq dynamically
+#HPL_DEFS      += -DHPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM="if (factorize_first_iteration) {cal_info.AsyncDGEMMThreshold = 256;} else if (global_m_remain < 125000) {cal_info.AsyncDGEMMThreshold = 480;} else if (global_m_remain < 155000) {cal_info.AsyncDGEMMThreshold = 1920;} else {cal_info.AsyncDGEMMThreshold = 3840;} if (factorize_first_iteration || global_m_remain > 50000) cal_info.PipelinedMidMarker = 25000; else cal_info.PipelinedMidMarker = global_m_remain / 2 + 1000;"
+
+#As above, but this time we modify some factorization parameters over time. (Relevant for older AMD processors)
+#HPL_DEFS     += -DHPL_CUSTOM_PARAMETER_CHANGE="ALGO->nbmin = j > 45000 ? 64 : 32;"
+
+#Temperature threshold when run is aborted. Requires CALDGEMM to be compiled with ADL support.
+#HPL_DEFS     += -DHPL_GPU_TEMPERATURE_THRESHOLD=92.
+
+#Custom CALDGEMM Parameters:
+#HPL_PARAMDEFS:
+
+#In case the selected backend is OpenCL, this setting chooses the 3rd party library file that provides the OpenCL kernels.
+HPL_PARAMDEFS: -Ol amddgemm.so
+
+#This sets the GPU ratio, i.e. the fraction of the workload performed by the GPU. The following options exist: 1.0: All work performed by GPU, 0.0 <= GPURatio < 1.0: Fixed setting of
+#GPU Ratio, -1.0: Fully automatic GPU Ratio calculation, -1.0 < GPURatio < 0.0: This defines the negative initial GPU Ratio: during runtime the ratio is then dynamically adapted. This
+#means e.g. GPURatio = -0.9 will start with a ratio of 0.9, and then adapt it dynamically. The suggested settings are: 1.0 for GPU only and for efficiency optimized cases; In any other
+#case a negative initial setting is suggested. Please see also the advence GPURatio options below.
+HPL_PARAMDEFS: -j 1.0
+
+#This defines the CPU core used for the management thread (-K) and for the broadcast thread (-Kb: -2 = MPI affinity). If unset this is autodetected. Optionally set -KG and -KN
+HPL_PARAMDEFS: -K 0 -Kb -2
+#HPL_PARAMDEFS: -KG 0 -KN 20
+
+#Local matrix size for which alternate lookahead is activated. Usualy you want to leave this infinitely high. For optimized efficiency, always activate.
+#For optimized performance, you can lower this setting in some cases. Optimal value must be tuned manually.
+HPL_PARAMDEFS: -Ca 10000000
+
+#Use the fast random number generator (faster initialization of the program, should be disabled for official runs)
+#0: Disabled, 1: Only fast initialization (cannot verify), 2: Fast Initialization and Verification (default)
+#HPL_FASTRAND: 2
+
+#You can set several thresholds. If the remaining global matrix dimension is above the n-th threshold, the current NB for the next iteration is multiplied by the n-th multiplier
+#HPL_NB_MULTIPLIER_THRESHOLD: 20000;10000
+#HPL_NB_MULTIPLIER: 3;2
+
+#HPL-GPU can pass the command line parameters of dgemm_bench to caldgemm, these parameters are evaluated last overwriting all other settings, in this example restricting CALDGEMM to 2 GPUs.
+#HPL_PARAMDEFS: -Y 2 -Yu				//For using -Yu, either set -Ya as well, or use SetNumberDevices in HPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM of Make.Generic.Options file.
+
+#Pin MPI runtime threads to these CPU core(s)
+HPL_MPI_AFFINITY: 1 					//3 * number of physical cores per socket (= 2nd virtual core of 1st core on socket 2
+
+#Change the thread order for NUMA architectures: 0: Default order, 1: Optimized order for CPU with Hyperthreading and interterleaved virtual cores, 2: Optimized for other NUMA systems.
+#It might make sense to just try all settings
+#HPL_PARAMDEFS: -: 0
+
+#Mostly on Intel CPUs with Hyperthreading, it make make sense to limit the number of LASWP cores to the number of physical cores - n (with n the number of caldgemm threads, 1 for OpenCL)
+#HPL_NUM_LASWP_CORES: 19
+
+#NUMA Memory interleaving: 0 -> Disabled, 1 -> Interleave all memory, 2 -> Interleave matrix-memory (default)
+#HPL_INTERLEAVE_MEMORY: 2
+
+#You can reorder the GPU device numbering. In general, it is good to interleave NUMA nodes, i.e. if you have 2 NUMA nodes, 8 GPUs, GPUs 0 to 3 on node 0, GPUs 4 to 7 on node 1, the
+#below setting is suggested. Keep in mind that the altered numbering affects other settings relative to GPU numbering, e.g. GPU_ALLOC_MAPPING
+#HPL_PARAMDEFS: -/ 0;4;2;6;1;5;3;7 
+
+#Define CPU cores used to allocated GPU related memory. You should chose the correct NUMA nodes. For the above 8-GPU example and 2 10-core CPUs (with Hyperthreading) the following would be good:
+#HPL_PARAMDEFS: -UA0 0 -UA1 39 -UA2 0 -UA3 39 -UA4 0 -UA5 39 -UA6 0 -UA7 39
+
+#Apply only to odd MPI ranks: Exclude some CPU cores from CALDGEMM / HPL-GPU usage
+#!%2,1 HPL_PARAMDEFS: -@ 8;9;18;19
+
+#SimpleGPUScheduling mode: 0 / outcommented: standard round-robin use of command queues - 1 / use dedicated queues for sent, receive, kernels. For AMD GPUs you want to enable this!
+#HPL_PARAMDEFS: -OQ
+
+#Outcomment the following to support lookahead 3 and set -Aq appropriate. If you have sufficient GPU memory, enable also -Ab 1
+#HPL_PARAMDEFS: -Ap -Aq 25000 -Ab 1
+
+#These option can define cutoff points (remaining local matrix size) where the Lookahead and Lookahead 2 features are turned off. (Needed for older AMD processors for better performance).
+#HPL_DISABLE_LOOKAHEAD: 6000
+#HPL_LOOKAHEAD2_TURNOFF: 4000
+#HPL_LOOKAHEAD3_TURNOFF: 0
+
+#Tool to find the duration of the core phase of HPL, needed to measure power consumption and power efficiency.
+#HPL_DURATION_FIND_HELPER
+
+#This defines the CPU core used for the device runtime. (-2 = same as main thread (default), -1 = all cores available, >= 0 = select core)
+#HPL_PARAMDEFS: -tr -1
+
+#In multi-node runs, the factorization causes significant CPU load on some but not all nodes. Caldgemm tries to take this into accound for automatic gpu ratio calculation, but sometimes this fails.
+#In this case, the following setting can define a minimum GPU ratio (GPURatioDuringFact, -jf) in iterations where the node performs the factorization.
+#See also -jm (GPURatioMax), -jt (GPURatioMarginTime), -js (GPURatioMarginTimeDuringFact), -jl (GPURatioLookaheadSizeMod), -jp (GPURatioPenalties), -jq (GPURatioPenaltyFactor).
+#If you do not want them to interfere with ratio calculation, set them all to 0!
+#HPL_PARAMDEFS: -jf 0.9
+
+#Offload some steps during the factorization to the GPU. Offloading is active as soon as local matrix size is lower than the defined parameter.
+#For best efficiency, you want to enable this always, i.e. set the parameter very high. For best performance, parameter must be tuned manually.
+#HPL_CALDGEMM_ASYNC_FACT_DGEMM: 10000000
+#HPL_CALDGEMM_ASYNC_FACT_FIRST
+#HPL_PARAMDEFS: -Oa
+##HPL_PARAMDEFS: -Or 480 				//Can be handled by HPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM in Make.Generic.Options file
+
+#Same as above, but for the large Update-DTRSM (and DTRSM inside the factorization below). Optimal value for performance and efficiency is usually identical. Value must be tuned manually.
+#(You can use HPL_CALDGEMM_ASYNC_DTRSM_MIN_NB in combination with HPL_NB_MULTIPLIER to disable the async dtrsm below a certain NB).
+#HPL_CALDGEMM_ASYNC_DTRSM: 215000
+#HPL_PARAMDEFS: -Od
+#HPL_CALDGEMM_ASYNC_FACT_DTRSM: 0
+#HPL_CALDGEMM_ASYNC_DTRSM_MIN_NB: 480
+
+#Preallocate some data to avoid unnecessary dynamic mallocs, define number of BBuffers to save memory. PreallocData should be larger than local matrix size / Nb. max_bbuffers should be larger than local matrix size / (Number of GPUs * Nb).
+#HPL_PARAMDEFS: -Op 60 -bb 17
+
+#Minimize the CPU workload, as soon as the local matrix size is below this threshold. Only applicable if GPURatio < 1.0. This can be used to help the GPU ratio estimation, and forces GPURatio to 1.0 for small matrices.
+#HPL_PARAMDEFS: -Cm 2000000
+
+#Enable (default) / disable HPL warmup iteration
+#HPL_WARMUP
+</pre>
