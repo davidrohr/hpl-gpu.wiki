@@ -94,6 +94,10 @@ In the following, we always assume the new Linux numbering.
 
 Analogously to BLAS, HPL will use all free cores for LASWP. You can set the maximum number of LASWP threads by `HPL_NUM_LASWP_CORES`. It is good practice to relate this to `-KN` or `OMP_NUM_THREADS` environment variable respectively. However, the setting is different. `HPL_NUM_LASWP_CORES` directly defines the number of cores, while `-KN n` will use all free cores below n for BLAS.
 
+### 12. Offset
+
+You can use the `-KO n` option to offset all pinnings by n. The idea behind this is mainly to use multiple MPI processes per node, one per CPU socket. Then, for the second socket we offset all pinning, such that we can use otherwise the same settings. I.e. we set everything to cores on the first socket, and for the second socket just add an offset.
+
 ### Examples and Suggestions
 
 In the following, we assume the following example configuration:
@@ -117,3 +121,14 @@ We only want one proprocessing and DMA thread per socket:
 Lets place the GPU device runtime thread on the same core as the main thread, and let us place broadcast and MPI threads on it HyperThreading twin.
 This leaves 19 physical cores for BLAS and LASWP. We set
 `-K 0 -tr -2 -Kb -2 -KN 20` and `HPL_MPI_AFFINITY={20}` and `HPL_NUM_LASWP_CORES=19`.
+
+##### Example 4: 1 Single GPU thread, introduce `-KG`, and use seperate MPI and broadcast cores
+`-K 10 -KG 0 -tr -2 -Kb 1 -KN 20` and HPL_MPI_AFFINITY={21}` and `HPL_NUM_LASWP_CORES=18` will use:
+core 10 for GPU-main-thread and GPU device runtime, core 1 for broadcast and core 1's twin core 21 for MPI, it will use cores 0, 2 to 9, and 11 to 19 for BLAS and LASWP, making 0 the main CPU core (that participates in BLAS and LASWP).
+
+##### Example 5: 2 MPI Processes, Core offset for second process
+Assume we take only 2 GPUs per process, namely the GPUs connected to the socket of the process (GPUs 0 and 1 for the first and GPUs 2 and 3 for the second).
+`-KG 0 -K 1 -Kb 21 -tr -2 -KN 10` and `HPL_MPI_AFFINITY={21}` and `HPL_NUM_LASWP_CORES=9`.
+The second process uses the same settings and in addition `-KO 10`.
+We use core 1 for the GPU, and its twin core 21 for MPI and broadcast. Cores 0 and 2-9 for BLAS and LASWP, core 0 being the main core.
+This example is illustrated in the [2 mpi ranks per node sample config](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/example_config_8gpu_numa_2_mpi_ranks_per_node/HPL-GPU.conf>)
