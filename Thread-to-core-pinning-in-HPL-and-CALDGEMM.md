@@ -72,3 +72,34 @@ In the same way as the GPU runtime, also the MPI runtime will likely spawn some 
 ### 8. BLAS Threads
 
 CALDGEMM will utilize all free CPU cores that are not used for above tasks for BLAS (Basic Linear Algeba Subprograms) such as Matrix Multiplication (DGEMM). You can exclude cores particularly with the `-@` option. Some BLAS libraries will automatically reduce the number of cores. Setting the `OMP_NUM_THREADS=n` environment variable will make CALDGEMM take all free CPU cores below n for BLAS. I.e. CALDGEMM will not run n BLAS threads, but make sure that it uses in total the cores 0 to n - 1. Alternatively, you can set `-KN n` which has the same effect. 
+
+### 9. Main CPU core
+
+There are two operating modes for CALDGEMM. Usually the main thread (the thread that calls CALDGEMM) is driving the GPU (main-GPU-thread) and it spawns an additional thread for the CPU tasks. Alternatively, the main thread can run the CPU tasks, and a thread for the GPU is spawned. This second option is triggered by the `-KG` option. In that case, `-KG` set the main thread / CPU thread affinity, while `-K` still sets the GPU thread affinity.
+
+### 10. HyperThreading cores and NumaPinning
+
+In case of HyperThreading, there are three possibilities:
+ * HyperThreading is deactivated, so we don't have to bother with it.
+ * HyperThreading pairs two consecutive virtual cores to a physical core, i.e. 0 and 1, 2 and 3, and so on. In that case, for BLAS tasks, it is best to use only one physical core per virtual core, like 0, 2, 4, and so on. Older Linux versions numbered cores like this.
+ * Newer Linux version number the cores such that first there are 1 virtual core per physical core, and then the second virtual ones. In that case, BLAS should use cores 0 to N for a system with N physical and 2N virtual cores.
+
+AMD's Bulldozer architecture is similar to HyperThreading and usually has that odd/even numbering.
+
+CALDGEMM can change the order of the pinning of BLAS threads, such that if the BLAS library uses less cores than available, these will be spread equally among NUMA nodes and if possible take only one virtual core per physical core. The relevant option is `-:`. In the odd-even case, try `-: 1`, for new Linux versions try `-: 2`. Be advised that the modified ordering can also have a negative effect, so always also check `-: 0`.
+
+In the following, we always assume the new Linux numbering.
+
+### Examples and Suggestions
+
+In the following, we assume the following example configuration:
+ * 2 sockets
+ * 10-core CPUs with HyperThreading and ordering as in the third case.
+ * 4 GPUs, two connected to socket 0, 2 connected to socket 1
+ * 1 Network adapter connected to socket 0
+
+This means CPU cores 0-9 will be all 10 physical on socket 0, cores 10 - 19 all physical cores on socket 1, cores 20 - 29 the second virtual cores per physical core on socket 0, and cores 30 - 39 the second virtual cores on socket 1.
+Hence, for BLAS operations we only want to use cores 0 - 20.
+We also don't want to use a HyperThreading twin of a BLAS core, i.e. if we use core 10 for BLAS, we should place nothing on core 30 (10's twin), as that will slow down core 10 and thus all BLAS cores due to the often static scheduling. However, we can place something on the HyperThreading twin of a GPU thread, i.e. we could use `-K 10 -Kb 30`.
+
+##### Example 1: CAL runtime, 2 MergeBuffer threads (`-= 2`), and Parallel-DMA mode:
