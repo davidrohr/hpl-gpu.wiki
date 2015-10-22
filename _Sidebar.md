@@ -26,6 +26,6 @@
 
 [[HPL Tuning]]
 
-[[Important-HPL-GPU---CALDGEMM-options]]
+[Important HPL GPU CALDGEMM options][[Important-HPL-GPU---CALDGEMM-options]
 
 [[Thread to core pinning in HPL and CALDGEMM]]
