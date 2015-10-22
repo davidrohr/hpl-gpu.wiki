@@ -370,6 +370,6 @@ so PCI Express does not limit the DGEMM performance as long as it is below 13 TF
   * For reference, the is a list of all [[CALDGEMM Command Line Options]] and a set of [[CALDGEMM dgemm_bench examples]].
 * As soon as CALDGEMM achieves good DGEMM performance, the next goal is to transfer and maintain this performance in HPL-GPU. Please refer to [[HPL Tuning]] for guidelines.
   * It is suggested to use the new generic runtime configuration interface as explained in [[HPL Tuning]]. Refer to the following two sample files for the generic configuration:
-    * [[HPL GPU Generic Runtime Configuration Sample]]
-    * [[HPL GPU Generic Compile Time Configuration Sample]]
+    * [HPL GPU Generic Runtime Configuration Sample](<https://github.com/davidrohr/hpl-gpu/blob/master/testing/ptest/HPL-GPU.conf>)
+    * [HPL GPU Generic Compile Time Configuration Sample](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic.Options>)
   * For a complete list of all available compile time configuration options, please refer to [[HPL Compile Time Options]].
