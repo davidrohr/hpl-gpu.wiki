@@ -23,4 +23,4 @@ Reference
  * [HPL compile time options](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/readme>)
  * [HPL Generic Compile Time Config Sample](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic.Options>)
  * [HPL Generic Runtime Config Sample](<https://github.com/davidrohr/hpl-gpu/blob/master/testing/ptest/HPL-GPU.conf>)
-
+* [[Publications]]
