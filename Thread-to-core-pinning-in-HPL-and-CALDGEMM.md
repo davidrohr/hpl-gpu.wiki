@@ -27,7 +27,7 @@ HPL-GPU Options (For runtime configuration file):
 
 We will now go through these settings one after another and explain how to set the values best:
 
-# 1. Main GPU Thread
+### 1. Main GPU Thread
 `-K <int>` sets the core for the main GPU thread. It should point to a CPU core on a CPU sockets whose processor connects the GPU via PCI-Express. In multi-GPU configuration, choose a socket that connects as many GPU cores as possible.
 
 `-UAx <int>` sets the CPU core that is used during allocation of buffers for GPU x. `-UAx` alone does not place a CPU thread on that core. Often, the core for allocation does not make a difference, but sometimes it can. It is best to take a core on the socket that connects the GPU x.
