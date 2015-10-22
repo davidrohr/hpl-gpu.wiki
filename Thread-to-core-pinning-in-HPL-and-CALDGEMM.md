@@ -30,8 +30,10 @@ We will now go through these settings one after another and explain how to set t
 ### 1. Main GPU Thread
 `-K <int>` sets the core for the main GPU thread. It should point to a CPU core on a CPU sockets whose processor connects the GPU via PCI-Express. In multi-GPU configuration, choose a socket that connects as many GPU cores as possible.
 
+### 2. Buffer allocation Threads
 `-UAx <int>` sets the CPU core that is used during allocation of buffers for GPU x. `-UAx` alone does not place a CPU thread on that core. Often, the core for allocation does not make a difference, but sometimes it can. It is best to take a core on the socket that connects the GPU x.
 
+### 3. Threads for pre-, postprocessing, and DMA (Relevant for CAL)
 Depending on your configuration, you will need one or multiple threads for the GPU:
  * CUDA Runtime, OpenCL runtime with `-Oc 1` (which is the suggested mode for OpenCL), or the CAL runtime without `-z` (which is not suggested) require only a single GPU-related thread. In that case, `-K` is all you have to set for the GPU part of caldgemm.
  * CAL runtime with `-z` (which is suggested) or OpenCL runtime with `-Oc 0` (which is usually worse than `-Oc 1` require multiple threads.
@@ -45,9 +47,23 @@ In the second case where you need define multiple threads, proceed as following:
  * With Parallel-DMA mode (enabled by `-*`), CALDGEMM will run one DMA thread pre GPU. This DMA thread is pinned to the core set by `-UBx` parameter. It is allowed that for one GPU `-UBx` equals `-K` and in that case the main GPU thread will perform DMA tasks for this GPU.
  * With the more elaborate Grouped-Parallel-DMA mode (enabled by `-[`) you can build groups of GPUs and use one DMA thread per group. The buffer allocation core for GPU x (set by `-UAx`) is used for this. All GPUs with the same `-UAx` setting use the same core for DMA. One of the groups may share a core with `-K` and the tasks are merged in one thread.
 
+### 4. Repinning the main-GPU-thread (relevant for CAL)
 In some cases, it might make sense to change the pinning of the main GPU thread over time. This is usually only relevant for the CAL API. For other APIs you can safely skip this paragraph. For instance, the Intel Sandy-Bridge CPU has an issue with the CAL API when the main GPU thread is running on another NUMA socket. There are two options:
  * `-.` repins the main-GPU-thread (which is usually set by `-K`) every time it actively waits for a GPU.
  * `-~` repins this main GPU thread for every GPU related task.
 In both cases, the main-GPU-thread is pinned to the core `-UAx` for GPU x, and then back to core `-K`.
 
-Besides the actual GPU thread
+### 5. Device runtime threads
+
+Besides the actual GPU threads, the GPU device runtime (CAL, OpenCL, CUDA) might create additional threads. CALDGEMM has three modes:
+ * `-tr -2`: The device runtime threads are pinned to the same core as the GPU thread. (Equivalent to `-tr` = `-K`
+ * `-tr -1`: No special pinning for device threads. They can use all cores as they like.
+ * `-tr n` with n >= 0: Pin all device threads to a particular core n
+
+### 6. MPI Broadcast thread
+
+When used in HPL-GPUs lookahead mode, CALDGEMM maintains a thread to perform the Linpack broadcast. Affinity of this thread can be set via `-Kb` parameter. By default (`-Kb -1`), a free core is used. It is best to choose a core on the CPU socket that connects the Network adapter. Only in Linpack, you can also set `-Kb -2`, which will pin CALDGEMM's broadcast thread to the same core as the MPI Runtime threads (see next paragraph). Consider, that `-Kb -2` does not work in combination with the `-KO` option!!!
+
+### 7. MPI Runtime threads
+
+In the same way as the GPU runtime, also the MPI runtime will likely spawn some threads. Affinity for these threads is set via the `HPL_MPI_AFFINITY` HPL generic runtime option. `HPL_MPI_AFFINITY` can be set to a single or to multiple cores. As for the broadcast thread, it is best to choose core(s) on the CPU socket that connects the network adapter.
