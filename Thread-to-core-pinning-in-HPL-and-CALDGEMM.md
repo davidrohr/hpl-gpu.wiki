@@ -27,6 +27,7 @@ HPL-GPU Options (For runtime configuration file):
 
 We will now go through these settings one after another and explain how to set the values best:
 
+# 1. Main GPU Thread
 `-K <int>` sets the core for the main GPU thread. It should point to a CPU core on a CPU sockets whose processor connects the GPU via PCI-Express. In multi-GPU configuration, choose a socket that connects as many GPU cores as possible.
 
 `-UAx <int>` sets the CPU core that is used during allocation of buffers for GPU x. `-UAx` alone does not place a CPU thread on that core. Often, the core for allocation does not make a difference, but sometimes it can. It is best to take a core on the socket that connects the GPU x.
@@ -43,3 +44,10 @@ In the second case where you need define multiple threads, proceed as following:
  * CALDGEMM uses n CPU cores for postprocessing per GPU. You can set n with the `-=` option, default is 2. For AMD CPUs you probably need 2, Intel CPUs work with 1. By default, CALDGEMM with take the preprocessing CPU core (`-Gx` if set, or `-K` if `-Gx` is not set for GPU x), and then cound cores upwards and take the first n cores for that GPU. CALDGEMM will not merge cores for different MergeBuffer threads. You can set the cores manually with the `-Ux` option. If n > 1, caldgemm will take n cores starting from `-Ux`.
  * With Parallel-DMA mode (enabled by `-*`), CALDGEMM will run one DMA thread pre GPU. This DMA thread is pinned to the core set by `-UBx` parameter. It is allowed that for one GPU `-UBx` equals `-K` and in that case the main GPU thread will perform DMA tasks for this GPU.
  * With the more elaborate Grouped-Parallel-DMA mode (enabled by `-[`) you can build groups of GPUs and use one DMA thread per group. The buffer allocation core for GPU x (set by `-UAx`) is used for this. All GPUs with the same `-UAx` setting use the same core for DMA. One of the groups may share a core with `-K` and the tasks are merged in one thread.
+
+In some cases, it might make sense to change the pinning of the main GPU thread over time. This is usually only relevant for the CAL API. For other APIs you can safely skip this paragraph. For instance, the Intel Sandy-Bridge CPU has an issue with the CAL API when the main GPU thread is running on another NUMA socket. There are two options:
+ * `-.` repins the main-GPU-thread (which is usually set by `-K`) every time it actively waits for a GPU.
+ * `-~` repins this main GPU thread for every GPU related task.
+In both cases, the main-GPU-thread is pinned to the core `-UAx` for GPU x, and then back to core `-K`.
+
+Besides the actual GPU thread
