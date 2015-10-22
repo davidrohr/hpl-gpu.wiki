@@ -45,8 +45,8 @@ In the second case where you need define multiple threads, proceed as following:
  * By default, CALDGEMM will only use a single core for Preprocessing for all GPUs. This is the main GPU core set by `-K` parameter.
  * You can tell CALDGEMM to use multiple cores for Preprocessing with the `-Z` option. In that case, define the core to use for GPU x via `-Gx` parameter. Leave a GPU out to pin that GPU to the same core as `-K`. You can make multiple GPUs point to the same core and also set `-Gx` to the same core as `-K` for one or multiple GPUs. In that case, all the tasks assigned to this core will be merged in one thread. It is usefull to use `-Z` if you have multiple CPU sockets, and multiple GPUs connected to PCIe root complexes in different CPU sockets. In that case, choose one core per CPU socket, and pin Preprocessing for all GPUs connected to that socket to that core. For the socket where you place the main GPU thread (`-K`), use the same core.
  * CALDGEMM uses n CPU cores for postprocessing per GPU. You can set n with the `-=` option, default is 2. For AMD CPUs you probably need 2, Intel CPUs work with 1. By default, CALDGEMM with take the preprocessing CPU core (`-Gx` if set, or `-K` if `-Gx` is not set for GPU x), and then cound cores upwards and take the first n cores for that GPU. CALDGEMM will not merge cores for different MergeBuffer threads. You can set the cores manually with the `-Ux` option. If n > 1, caldgemm will take n cores starting from `-Ux`.
- * With Parallel-DMA mode (enabled by `-*`), CALDGEMM will run one DMA thread pre GPU. This DMA thread is pinned to the core set by `-UBx` parameter. It is allowed that for one GPU `-UBx` equals `-K` and in that case the main GPU thread will perform DMA tasks for this GPU.
- * With the more elaborate Grouped-Parallel-DMA mode (enabled by `-[`) you can build groups of GPUs and use one DMA thread per group. The buffer allocation core for GPU x (set by `-UAx`) is used for this. All GPUs with the same `-UAx` setting use the same core for DMA. One of the groups may share a core with `-K` and the tasks are merged in one thread.
+ * With Parallel-DMA mode (enabled by `-*`), CALDGEMM will run one DMA thread pre GPU. This DMA thread is pinned to the core set by `-UBx` parameter. It is allowed that for one GPU `-UBx` equals `-K` and in that case the main GPU thread will perform DMA tasks for this GPU. Parallel-DMA and Preprocessing threads are merged if `-UBx` = `-Gx`.
+ * With the more elaborate Grouped-Parallel-DMA mode (enabled by `-[`) you can build groups of GPUs and use one DMA thread per group. The buffer allocation core for GPU x (set by `-UAx`) is used for this. All GPUs with the same `-UAx` setting use the same core for DMA. One of the groups may share a core with `-K` and the tasks are merged in one thread. The threads can again be merged with preprocessing threads if `-UAx` = `-Gx`.
 
 ### 4. Repinning the main-GPU-thread (relevant for CAL)
 In some cases, it might make sense to change the pinning of the main GPU thread over time. This is usually only relevant for the CAL API. For other APIs you can safely skip this paragraph. For instance, the Intel Sandy-Bridge CPU has an issue with the CAL API when the main GPU thread is running on another NUMA socket. There are two options:
@@ -95,7 +95,7 @@ In the following, we always assume the new Linux numbering.
 In the following, we assume the following example configuration:
  * 2 sockets
  * 10-core CPUs with HyperThreading and ordering as in the third case.
- * 4 GPUs, two connected to socket 0, 2 connected to socket 1
+ * 4 GPUs, two (0, 1) connected to socket 0, 2 (2, 3) connected to socket 1
  * 1 Network adapter connected to socket 0
 
 This means CPU cores 0-9 will be all 10 physical on socket 0, cores 10 - 19 all physical cores on socket 1, cores 20 - 29 the second virtual cores per physical core on socket 0, and cores 30 - 39 the second virtual cores on socket 1.
@@ -103,3 +103,12 @@ Hence, for BLAS operations we only want to use cores 0 - 20.
 We also don't want to use a HyperThreading twin of a BLAS core, i.e. if we use core 10 for BLAS, we should place nothing on core 30 (10's twin), as that will slow down core 10 and thus all BLAS cores due to the often static scheduling. However, we can place something on the HyperThreading twin of a GPU thread, i.e. we could use `-K 10 -Kb 30`.
 
 ##### Example 1: CAL runtime, 2 MergeBuffer threads (`-= 2`), and Parallel-DMA mode:
+We need 3 threads per GPU (1 DMA + preprocessing, 2 postprocessing), and we should place them on the correct CPU socket. A good setting would be: `-K 0 -= 2 -G0 0 -G1 1 -G2 10 -G3 11 -U0 2 -U1 4 -U2 12 -U3 14 -UB0 0 -UB1 1 -UB2 10 -UB3 11-* n` (using cores 0 to 5 and 10 to 15).
+
+##### Example 2: CAL runtime, 1 MergeBuffer thread, Grouped-DMA mode.
+We only want one proprocessing and DMA thread per socket:
+`-K 0 -= 1 -G0 0 -G1 0 -G2 10 -G3 10 -UA0 0 -UA1 0 -UA2 10 -UA3 10 -U0 1 -U1 2 -U2 11 -U3 12` (using cores 0 to 2 and 10 to 12).
+
+##### Example 3: 1 Single GPU thread with CUDA or OpenCL and `-Oc 1`
+Lets place the GPU device runtime thread on the same core as the main thread, and let us place broadcast and MPI threads on it HyperThreading twin
+`-K 0 -tr -2 -Kb -2` and `HPL_MPI_AFFINITY={20}`
