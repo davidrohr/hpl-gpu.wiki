@@ -224,7 +224,7 @@ this case.
 For energy measurements, the `-DHPL_DURATION_FINDER` setting can be a great support.
 
 ------------------------
-# 4) Nb Revisited
+# 4a) Nb Revisited
 ------------------------
 
 For multi-GPU systems with a lot of memory, it might make sense to switch the Nb parameter during the run. You can facilitate this with the `HPL_NB_MULTIPLIER_THRESHOLD` and `HPL_NB_MULTIPLIER` generic configuration options in `HPL-GPU.conf`. Both parameters shall provide a list. As long as the global remaining matrix size is above the n-th threshold, the Nb for the next iteration is multiplied by the respective n-th multiplier.
@@ -235,6 +235,12 @@ HPL_NB_MULTIPLIER: 3;2
 This would increase Nb by a factor of three for matrix sizes above 20000 and by a factor of two above 10000.
 
 The optimal points in time to switch NB must be determined experimentally, in the same way as for the asynchronous DGEMM and DTRSM.
+
+------------------------
+# 4a) Affinity optimizations
+------------------------
+
+Refer to [[Thread to core pinning in HPL and CALDGEMM]] to optimally pin GPU runtime, MPI, and LASWP threads to CPU cores. [[Important HPL GPU CALDGEMM options]] Gives an overview of "all" important settings required for HPL-GPU and CALDGEMM with the generic configuration.
 
 ------------------------
 # 5) Reference Information
