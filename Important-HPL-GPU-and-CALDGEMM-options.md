@@ -73,7 +73,13 @@ You should enable `HPL_LASWP_AVX` on Haswell CPUs or newer. Otherwise HPL-GPU wi
 <pre>
 #This setting links HPL to libcpufreq, allowing to change CPU frequencies during runtime. This can be used to obtain better efficiency.
 #HPL_DEFS     += -DHPL_CPUPOWER
+</pre>
 
+Link HPL-GPU to `libcpupower`. This is required to use the `setcpufreq()` function in `HPL_CUSTOM_PARAMETER_CHANGE` or `HPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM`. If you want to use the older libcpufreq, please set `-DHPL_CPUFREQ`.
+
+***
+
+<pre>
 #These settings cal alter certain parameters during runtime. The first setting is insider HPL, the second for CALDGEMM parameters. The example alters the CPU frequency over time and disables some GPUs towards the end for better efficiency.
 #HPL_DEFS     += -DHPL_CUSTOM_PARAMETER_CHANGE="if (j == startrow) setcpufreq(3000000, 3000000);"
 #HPL_DEFS     += -DHPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM="cal_dgemm->SetNumberDevices(factorize_first_iteration || global_m_remain > 50000 ? 4 : (global_m_remain > 35000 ? 3 : (global_m_remain > 25000 ? 2 : 1)));if (curcpufreq >= 2200000 && global_m_remain > 100000) setcpufreq(2200000, 1200000); else if (global_m_remain < 50000 && global_m_remain >= 50000 - K) setcpufreq(2700000, 1200000); else if (global_m_remain < 70000 && global_m_remain >= 70000 - K) setcpufreq(2400000, 2400000); else if (global_m_remain < 85000 && global_m_remain >= 85000 - K) setcpufreq(2200000, 2200000); else if (global_m_remain < 95000 && global_m_remain >= 95000 - K) setcpufreq(2000000, 2000000);"
@@ -83,9 +89,22 @@ You should enable `HPL_LASWP_AVX` on Haswell CPUs or newer. Otherwise HPL-GPU wi
 #As above, but this time we modify some factorization parameters over time. (Relevant for older AMD processors)
 #HPL_DEFS     += -DHPL_CUSTOM_PARAMETER_CHANGE="ALGO->nbmin = j > 45000 ? 64 : 32;"
 
+</pre>
+
+The `HPL_CUSTOM_PARAMETER_CHANGE` and `HPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM` constants are actually C++ code that is inserted at the beginning of each HPL-GPU iteration. The `HPL_CUSTOM_PARAMETER_CHANGE` constant is placed in HPL's pdgesv function and can thus manipulate HPL parameters, such as the current NB. The `HPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM` is placed inside the CALDGEMM call and has access to the cal_info struct such that it can manipulate CALDGEMM settings.
+
+In both cases, you have access to the `global_m_remain` variable which defines the total number of columns that remain in the factorization. This should be used to change values at a particular point in time during the run. If the `HPL_CALDGEMM_ASYNC_FACT_FIRST` option is enabled, `global_m_remain` will be set to 1 during the factorization of the first iteration, which is the only factorization step that does not run in parallel to GPU DGEMM with lookahead. You can access the `factorize_first_iteration` variable to detect this case.
+
+***
+
+<pre>
 #Temperature threshold when run is aborted. Requires CALDGEMM to be compiled with ADL support.
 #HPL_DEFS     += -DHPL_GPU_TEMPERATURE_THRESHOLD=92.
 </pre>
+
+This can set a threshold for GPU temperature. As soon as the temperature of the hottest GPU in the system exceeds `HPL_GPU_TEMPERATURE_THRESHOLD`, the HPL process is killed. GPU temperature is queried via the ADL library, which must be installed for this purpose, and it only works with AMD GPUs at the moment.
+
+***
 
 #### Runtime configuration ([HPL-GPU.conf](<https://github.com/davidrohr/hpl-gpu/blob/master/testing/ptest/HPL-GPU.conf>))
 <pre>
