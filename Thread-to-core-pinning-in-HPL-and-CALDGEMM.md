@@ -130,5 +130,5 @@ core 10 for GPU-main-thread and GPU device runtime, core 1 for broadcast and cor
 Assume we take only 2 GPUs per process, namely the GPUs connected to the socket of the process (GPUs 0 and 1 for the first and GPUs 2 and 3 for the second).
 `-KG 0 -K 1 -Kb 21 -tr -2 -KN 10` and `HPL_MPI_AFFINITY={21}` and `HPL_NUM_LASWP_CORES=9`.
 The second process uses the same settings and in addition `-KO 10`.
-We use core 1 for the GPU, and its twin core 21 for MPI and broadcast. Cores 0 and 2-9 for BLAS and LASWP, core 0 being the main core.
+We use core 1 for the GPU, and its twin core 21 for MPI and broadcast. Cores 0 and 2-9 for BLAS and LASWP, core 0 being the main core. You will usually want to use the `!%a,b` syntax in the runtime configuration to make settings apply only to certain MPI ranks.
 This example is illustrated in the [2 mpi ranks per node sample config](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/example_config_8gpu_numa_2_mpi_ranks_per_node/HPL-GPU.conf>)
