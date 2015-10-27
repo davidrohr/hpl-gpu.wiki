@@ -141,7 +141,7 @@ HPL_PARAMDEFS: -Ol amddgemm.so
 #This sets the GPU ratio, i.e. the fraction of the workload performed by the
 #GPU. The following options exist:
 #1.0: All work performed by GPU,
-#0.0 <= GPURatio < 1.0: Fixed setting of GPU Ratio,
+#0.0 \<= GPURatio < 1.0: Fixed setting of GPU Ratio,
 #-1.0: Fully automatic GPU Ratio calculation,
 #-1.0 < GPURatio < 0.0: This defines the negative initial GPU Ratio; during
 #runtime the ratio is then dynamically adapted. This means e.g. GPURatio =
