@@ -12,7 +12,8 @@ You can place any HPL compile time configuration constant here. See the HPL comp
 ***
 
 <pre>
-#This option defines whether HPL-GPU is compiled with MPI for multi-node support
+#This option defines whether HPL-GPU is compiled with
+#MPI for multi-node support
 HPL_CONFIG_MPI = 0
 </pre>
 Set to 1 to enable MPI. If set to zero, all MPI calls are replaced by a single-node MPI mockup, so you do not install and link to an MPI library at all. HPL-GPU supports several MPI implementations, the default is [OpenMPI](<http://www.open-mpi.org/>). For other MPI backends, you have to change the low level build file [Make.Generic](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic>).
@@ -43,7 +44,8 @@ Add some text to the standard output of HPL that shows the git commit and branch
 ***
 
 <pre>
-#Select the backend for CALDGEMM, the default is opencl (possible options: cal, cuda, opencl, cpu
+#Select the backend for CALDGEMM, the default is opencl
+#(possible options: cal, cuda, opencl, cpu
 HPL_CALDGEMM_BACKEND = opencl
 </pre>
 
