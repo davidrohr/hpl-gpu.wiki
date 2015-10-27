@@ -77,7 +77,8 @@ You should enable `HPL_LASWP_AVX` on Haswell CPUs or newer. Otherwise HPL-GPU wi
 ***
 
 <pre>
-#This setting links HPL to libcpufreq, allowing to change CPU frequencies during runtime. This can be used to obtain better efficiency.
+#This setting links HPL to libcpufreq, allowing to change CPU frequencies
+#during runtime. This can be used to obtain better efficiency.
 #HPL_DEFS     += -DHPL_CPUPOWER
 </pre>
 
@@ -86,13 +87,18 @@ Link HPL-GPU to `libcpupower`. This is required to use the `setcpufreq()` functi
 ***
 
 <pre>
-#These settings cal alter certain parameters during runtime. The first setting is insider HPL, the second for CALDGEMM parameters. The example alters the CPU frequency over time and disables some GPUs towards the end for better efficiency.
+#These settings cal alter certain parameters during runtime. The first
+#setting is insider HPL, the second for CALDGEMM parameters. The example
+#alters the CPU frequency over time and disables some GPUs towards the
+#end for better efficiency.
 #HPL_DEFS     += -DHPL_CUSTOM_PARAMETER_CHANGE="if (j == startrow) setcpufreq(3000000, 3000000);"
-#HPL_DEFS     += -DHPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM="cal_dgemm->SetNumberDevices(factorize_first_iteration || global_m_remain > 50000 ? 4 : (global_m_remain > 35000 ? 3 : (global_m_remain > 25000 ? 2 : 1)));if (curcpufreq >= 2200000 && global_m_remain > 100000) setcpufreq(2200000, 1200000); else if (global_m_remain < 50000 && global_m_remain >= 50000 - K) setcpufreq(2700000, 1200000); else if (global_m_remain < 70000 && global_m_remain >= 70000 - K) setcpufreq(2400000, 2400000); else if (global_m_remain < 85000 && global_m_remain >= 85000 - K) setcpufreq(2200000, 2200000); else if (global_m_remain < 95000 && global_m_remain >= 95000 - K) setcpufreq(2000000, 2000000);"
-#This second example alters the AsyncDGEMMThreshold with the remaining matrix size, and adepts the pipeline mid marker -Aq dynamically
+#HPL_DEFS     += DHPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM="cal_dgemm->SetNumberDevices(factorize_first_iteration || global_m_remain > 50000 ? 4 : (global_m_remain > 35000 ? 3 : (global_m_remain > 25000 ? 2 : 1)));if (curcpufreq >= 2200000 && global_m_remain > 100000) setcpufreq(2200000, 1200000); else if (global_m_remain < 50000 && global_m_remain >= 50000 - K) setcpufreq(2700000, 1200000); else if (global_m_remain < 70000 && global_m_remain >= 70000 - K) setcpufreq(2400000, 2400000); else if (global_m_remain < 85000 && global_m_remain >= 85000 - K) setcpufreq(2200000, 2200000); else if (global_m_remain < 95000 && global_m_remain >= 95000 - K) setcpufreq(2000000, 2000000);"
+#This second example alters the AsyncDGEMMThreshold with the remaining matrix
+#size, and adepts the pipeline mid marker -Aq dynamically
 #HPL_DEFS      += -DHPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM="if (factorize_first_iteration) {cal_info.AsyncDGEMMThreshold = 256;} else if (global_m_remain < 125000) {cal_info.AsyncDGEMMThreshold = 480;} else if (global_m_remain < 155000) {cal_info.AsyncDGEMMThreshold = 1920;} else {cal_info.AsyncDGEMMThreshold = 3840;} if (factorize_first_iteration || global_m_remain > 50000) cal_info.PipelinedMidMarker = 25000; else cal_info.PipelinedMidMarker = global_m_remain / 2 + 1000;"
 
-#As above, but this time we modify some factorization parameters over time. (Relevant for older AMD processors)
+#As above, but this time we modify some factorization parameters over time.
+#(Relevant for older AMD processors)
 #HPL_DEFS     += -DHPL_CUSTOM_PARAMETER_CHANGE="ALGO->nbmin = j > 45000 ? 64 : 32;"
 
 </pre>
@@ -104,7 +110,8 @@ In both cases, you have access to the `global_m_remain` variable which defines t
 ***
 
 <pre>
-#Temperature threshold when run is aborted. Requires CALDGEMM to be compiled with ADL support.
+#Temperature threshold when run is aborted. Requires CALDGEMM to be
+#compiled with ADL support.
 #HPL_DEFS     += -DHPL_GPU_TEMPERATURE_THRESHOLD=92.
 </pre>
 
@@ -123,7 +130,8 @@ Use this `HPL_PARAMDEFS` to place arbitrary CALDGEMM options using CALDGEMM's `d
 ***
 
 <pre>
-#In case the selected backend is OpenCL, this setting chooses the 3rd party library file that provides the OpenCL kernels.
+#In case the selected backend is OpenCL, this setting chooses the
+#3rd party library file that provides the OpenCL kernels.
 HPL_PARAMDEFS: -Ol amddgemm.so
 </pre>
 
