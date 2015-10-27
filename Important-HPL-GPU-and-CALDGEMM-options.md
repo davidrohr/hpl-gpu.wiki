@@ -33,10 +33,19 @@ Verbosity levels are:
 <pre>
 #Add git commit hashes to binary
 HPL_GIT_STATUS = 1
+</pre>
+Add some text to the standard output of HPL that shows the git commit and branch for HPL and CALDGEMM, whether the build tree was clean, and the compile time.
 
+***
+
+<pre>
 #Select the backend for CALDGEMM, the default is opencl (possible options: cal, cuda, opencl, cpu
 HPL_CALDGEMM_BACKEND = opencl
+</pre>
 
+Select the CALDGEMM backend used for HPL. The respective backend must be enabled in the CALDGEMM config file [config_options.mak](<https://github.com/davidrohr/caldgemm/blob/master/config_options.sample>). Possible options are: **opencl, cuda, cal, cpu**. Be advised that the [environment variables][Environment-Variables] $AMDAPPSDKROOT or $CUDA_PATH respectively must be set.
+
+<pre>
 HPL_USE_LTO   = 1
 #HPL_AGGRESSIVE_OPTIMIZATION = 1
 
