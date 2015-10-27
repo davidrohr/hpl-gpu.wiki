@@ -1,13 +1,19 @@
 With the new dynamic configuration system, many options are automatically set, and almost everything can be configured at runtime. All options required for standard use are shown in the [compile time config sample](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic.Options>) and the [run time config sample](<https://github.com/davidrohr/hpl-gpu/blob/master/testing/ptest/HPL-GPU.conf>). This guide will go through all there relevant options in detail:
 
-#### Compile time configuration (Make.Generic.Options)
+#### Compile time configuration ([Make.Generic.Options](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic.Options>))
 <pre>
 #Any custom options here
-#HPL_DEFS      += 
+HPL_DEFS      += 
+</pre>
+You can place any HPL compile time configuration constant here. See the HPL compile time constant [readme](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/readme>) for a full list of options.
 
+<pre>
 #This option defines whether HPL-GPU is compiled with MPI for multi-node support
 HPL_CONFIG_MPI = 0
+</pre>
+Set to 1 to enable MPI. If set to zero, all MPI calls are replaced by a single-node MPI mockup, so you do not install and link to an MPI library at all. HPL-GPU supports several MPI implementations, the default is [OpenMPI](<http://www.open-mpi.org/>). For other MPI backends, you have to change the low level build file [Make.Generic](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic>).
 
+<pre>
 #This option defines the verbosity level of HPL-GPU. The setting ranges from 0 (no output) to 4 (very verbose), default is 3. For many-node runs the suggested setting is 1.
 HPL_CONFIG_VERBOSE = 3
 
@@ -39,7 +45,7 @@ HPL_DEFS      += -DHPL_LASWP_AVX
 #HPL_DEFS     += -DHPL_GPU_TEMPERATURE_THRESHOLD=92.
 </pre>
 
-#### Runtime configuration (HPL-GPU.conf)
+#### Runtime configuration ([HPL-GPU.conf](<https://github.com/davidrohr/hpl-gpu/blob/master/testing/ptest/HPL-GPU.conf>))
 <pre>
 #Custom CALDGEMM Parameters:
 #HPL_PARAMDEFS:
