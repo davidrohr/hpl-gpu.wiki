@@ -177,8 +177,11 @@ See section 3b of [[HPL Tuning]] for a reference how to obtain the optimal Alter
 ***
 
 <pre>
-#Use the fast random number generator (faster initialization of the program, should be disabled for official runs)
-#0: Disabled, 1: Only fast initialization (cannot verify), 2: Fast Initialization and Verification (default)
+#Use the fast random number generator (faster initialization of the program,
+#should be disabled for official runs)
+#0: Disabled,
+#1: Only fast initialization (cannot verify),
+#2: Fast Initialization and Verification (default)
 #HPL_FASTRAND: 2
 </pre>
 
