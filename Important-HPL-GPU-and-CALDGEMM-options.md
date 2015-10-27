@@ -157,7 +157,9 @@ Be aware that there are more related settings (-jm, -jt, -js, -jl, -jp, -jq) bel
 ***
 
 <pre>
-#This defines the CPU core used for the management thread (-K) and for the broadcast thread (-Kb: -2 = MPI affinity). If unset this is autodetected. Optionally set -KG and -KN
+#This defines the CPU core used for the management thread (-K) and for the
+#broadcast thread (-Kb: -2 = MPI affinity). If unset this is autodetected.
+#Optionally set -KG and -KN
 HPL_PARAMDEFS: -K 0 -Kb -2
 #HPL_PARAMDEFS: -KG 0 -KN 20
 </pre>
@@ -167,8 +169,10 @@ Please refer to [[Thread to core pinning in HPL and CALDGEMM]] for an overview o
 ***
 
 <pre>
-#Local matrix size for which alternate lookahead is activated. Usualy you want to leave this infinitely high. For optimized efficiency, always activate.
-#For optimized performance, you can lower this setting in some cases. Optimal value must be tuned manually.
+#Local matrix size for which alternate lookahead is activated. Usualy you
+#want to leave this infinitely high. For optimized efficiency, always
+#activate. For optimized performance, you can lower this setting in some
+#cases. Optimal value must be tuned manually.
 HPL_PARAMDEFS: -Ca 10000000
 </pre>
 
