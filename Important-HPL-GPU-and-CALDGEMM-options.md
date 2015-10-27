@@ -7,16 +7,30 @@ HPL_DEFS      +=
 </pre>
 You can place any HPL compile time configuration constant here. See the HPL compile time constant [readme](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/readme>) for a full list of options.
 
+***
+
 <pre>
 #This option defines whether HPL-GPU is compiled with MPI for multi-node support
 HPL_CONFIG_MPI = 0
 </pre>
 Set to 1 to enable MPI. If set to zero, all MPI calls are replaced by a single-node MPI mockup, so you do not install and link to an MPI library at all. HPL-GPU supports several MPI implementations, the default is [OpenMPI](<http://www.open-mpi.org/>). For other MPI backends, you have to change the low level build file [Make.Generic](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic>).
 
+***
+
 <pre>
 #This option defines the verbosity level of HPL-GPU. The setting ranges from 0 (no output) to 4 (very verbose), default is 3. For many-node runs the suggested setting is 1.
 HPL_CONFIG_VERBOSE = 3
+</pre>
+Verbosity levels are:
+ * 0: No verbosity
+ * 1: Report progress in one line per HPL iteration.
+ * 2. Report also DGEMM performance for each iteration and for each node (disabled CALDGEMM cal_info.Quiet).
+ * 3. Report also timing statistics for the CPU tasks (enables -DHPL_DETAILED_TIMING -DCALDGEMM_TEST options).
+ * 4. Report detailed timing for all pipeline steps in Lookahead 2/3 (enables -DCALDGEMM_TEST2).
 
+***
+
+<pre>
 #Add git commit hashes to binary
 HPL_GIT_STATUS = 1
 
