@@ -1,5 +1,7 @@
 With the new dynamic configuration system, many options are automatically set, and almost everything can be configured at runtime. All options required for standard use are shown in the [compile time config sample](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic.Options>) and the [run time config sample](<https://github.com/davidrohr/hpl-gpu/blob/master/testing/ptest/HPL-GPU.conf>). This guide will go through all there relevant options in detail:
 
+***
+
 #### Compile time configuration ([Make.Generic.Options](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic.Options>))
 <pre>
 #Any custom options here
@@ -110,7 +112,11 @@ This can set a threshold for GPU temperature. As soon as the temperature of the 
 <pre>
 #Custom CALDGEMM Parameters:
 #HPL_PARAMDEFS:
+</pre>
 
+Use this `HPL_PARAMDEFS` to place arbitrary CALDGEMM options using CALDGEMM's `dgemm_bench` [parameter syntax](CALDGEMM Command Line Options).
+
+<pre>
 #In case the selected backend is OpenCL, this setting chooses the 3rd party library file that provides the OpenCL kernels.
 HPL_PARAMDEFS: -Ol amddgemm.so
 
