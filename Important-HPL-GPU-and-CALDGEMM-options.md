@@ -212,63 +212,99 @@ HPL_MPI_AFFINITY: 1           //3 * number of physical cores per socket
 #It might make sense to just try all settings
 #HPL_PARAMDEFS: -: 0
 
-#Mostly on Intel CPUs with Hyperthreading, it make make sense to limit the number of LASWP cores to the number of physical cores - n (with n the number of caldgemm threads, 1 for OpenCL)
+#Mostly on Intel CPUs with Hyperthreading, it make make sense to limit the
+#number of LASWP cores to the number of physical cores - n (with n the number
+#of caldgemm threads, 1 for OpenCL)
 #HPL_NUM_LASWP_CORES: 19
 
-#NUMA Memory interleaving: 0 -> Disabled, 1 -> Interleave all memory, 2 -> Interleave matrix-memory (default)
+#NUMA Memory interleaving:
+#0 -> Disabled,
+#1 -> Interleave all memory,
+#2 -> Interleave matrix-memory (default)
 #HPL_INTERLEAVE_MEMORY: 2
 
-#You can reorder the GPU device numbering. In general, it is good to interleave NUMA nodes, i.e. if you have 2 NUMA nodes, 8 GPUs, GPUs 0 to 3 on node 0, GPUs 4 to 7 on node 1, the
-#below setting is suggested. Keep in mind that the altered numbering affects other settings relative to GPU numbering, e.g. GPU_ALLOC_MAPPING
+#You can reorder the GPU device numbering. In general, it is good to
+#interleave NUMA nodes, i.e. if you have 2 NUMA nodes, 8 GPUs, GPUs
+#0 to 3 on node 0, GPUs 4 to 7 on node 1, the below setting is suggested.
+#Keep in mind that the altered numbering affects other settings relative
+#to GPU numbering, e.g. GPU_ALLOC_MAPPING
 #HPL_PARAMDEFS: -/ 0;4;2;6;1;5;3;7 
 
-#Define CPU cores used to allocated GPU related memory. You should chose the correct NUMA nodes. For the above 8-GPU example and 2 10-core CPUs (with Hyperthreading) the following would be good:
+#Define CPU cores used to allocated GPU related memory. You should chose
+#the correct NUMA nodes. For the above 8-GPU example and 2 10-core CPUs
+#(with Hyperthreading) the following would be good:
 #HPL_PARAMDEFS: -UA0 0 -UA1 39 -UA2 0 -UA3 39 -UA4 0 -UA5 39 -UA6 0 -UA7 39
 
-#Apply only to odd MPI ranks: Exclude some CPU cores from CALDGEMM / HPL-GPU usage
+#Apply only to odd MPI ranks: Exclude some cores from CALDGEMM / HPL-GPU
 #!%2,1 HPL_PARAMDEFS: -@ 8;9;18;19
 
-#SimpleGPUScheduling mode: 0 / outcommented: standard round-robin use of command queues - 1 / use dedicated queues for sent, receive, kernels. For AMD GPUs you want to enable this!
+#SimpleGPUScheduling mode: 0 / outcommented: standard round-robin use of
+#command queues - 1 / use dedicated queues for sent, receive, kernels.
+#For AMD GPUs you want to enable this!
 #HPL_PARAMDEFS: -OQ
 
-#Outcomment the following to support lookahead 3 and set -Aq appropriate. If you have sufficient GPU memory, enable also -Ab 1
+#Outcomment the following to support lookahead 3 and set -Aq appropriate.
+#If you have sufficient GPU memory, enable also -Ab 1
 #HPL_PARAMDEFS: -Ap -Aq 25000 -Ab 1
 
-#These option can define cutoff points (remaining local matrix size) where the Lookahead and Lookahead 2 features are turned off. (Needed for older AMD processors for better performance).
+#These option can define cutoff points (remaining local matrix size)
+#where the Lookahead and Lookahead 2 features are turned off. (Needed
+#for older AMD processors for better performance).
 #HPL_DISABLE_LOOKAHEAD: 6000
 #HPL_LOOKAHEAD2_TURNOFF: 4000
 #HPL_LOOKAHEAD3_TURNOFF: 0
 
-#Tool to find the duration of the core phase of HPL, needed to measure power consumption and power efficiency.
+#Tool to find the duration of the core phase of HPL, needed to measure
+#power consumption and power efficiency.
 #HPL_DURATION_FIND_HELPER
 
-#This defines the CPU core used for the device runtime. (-2 = same as main thread (default), -1 = all cores available, >= 0 = select core)
+#This defines the CPU core used for the device runtime. (-2 = same
+#as main thread (default), -1 = all cores available, >= 0 = select core)
 #HPL_PARAMDEFS: -tr -1
 
-#In multi-node runs, the factorization causes significant CPU load on some but not all nodes. Caldgemm tries to take this into accound for automatic gpu ratio calculation, but sometimes this fails.
-#In this case, the following setting can define a minimum GPU ratio (GPURatioDuringFact, -jf) in iterations where the node performs the factorization.
-#See also -jm (GPURatioMax), -jt (GPURatioMarginTime), -js (GPURatioMarginTimeDuringFact), -jl (GPURatioLookaheadSizeMod), -jp (GPURatioPenalties), -jq (GPURatioPenaltyFactor).
-#If you do not want them to interfere with ratio calculation, set them all to 0!
+#In multi-node runs, the factorization causes significant CPU load on
+#some but not all nodes. Caldgemm tries to take this into accound for
+#automatic gpu ratio calculation, but sometimes this fails.
+#In this case, the following setting can define a minimum GPU ratio
+#(GPURatioDuringFact, -jf) in iterations where the node performs the
+#factorization. See also -jm (GPURatioMax), -jt (GPURatioMarginTime),
+#-js (GPURatioMarginTimeDuringFact), -jl (GPURatioLookaheadSizeMod),
+#-jp (GPURatioPenalties), -jq (GPURatioPenaltyFactor). If you do not
+#want them to interfere with ratio calculation, set them all to 0!
 #HPL_PARAMDEFS: -jf 0.9
 
-#Offload some steps during the factorization to the GPU. Offloading is active as soon as local matrix size is lower than the defined parameter.
-#For best efficiency, you want to enable this always, i.e. set the parameter very high. For best performance, parameter must be tuned manually.
+#Offload some steps during the factorization to the GPU. Offloading
+#is active as soon as local matrix size is lower than the defined
+#parameter. For best efficiency, you want to enable this always,
+#i.e. set the parameter very high. For best performance, parameter
+#must be tuned manually.
 #HPL_CALDGEMM_ASYNC_FACT_DGEMM: 10000000
 #HPL_CALDGEMM_ASYNC_FACT_FIRST
 #HPL_PARAMDEFS: -Oa
-##HPL_PARAMDEFS: -Or 480 				//Can be handled by HPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM in Make.Generic.Options file
+##HPL_PARAMDEFS: -Or 480    //Can be handled by
+                            //HPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM
+                            //in Make.Generic.Options file
 
-#Same as above, but for the large Update-DTRSM (and DTRSM inside the factorization below). Optimal value for performance and efficiency is usually identical. Value must be tuned manually.
-#(You can use HPL_CALDGEMM_ASYNC_DTRSM_MIN_NB in combination with HPL_NB_MULTIPLIER to disable the async dtrsm below a certain NB).
+#Same as above, but for the large Update-DTRSM (and DTRSM inside
+#the factorization below). Optimal value for performance and
+#efficiency is usually identical. Value must be tuned manually.
+#(You can use HPL_CALDGEMM_ASYNC_DTRSM_MIN_NB in combination
+#with HPL_NB_MULTIPLIER to disable the async dtrsm below a certain NB).
 #HPL_CALDGEMM_ASYNC_DTRSM: 215000
 #HPL_PARAMDEFS: -Od
 #HPL_CALDGEMM_ASYNC_FACT_DTRSM: 0
 #HPL_CALDGEMM_ASYNC_DTRSM_MIN_NB: 480
 
-#Preallocate some data to avoid unnecessary dynamic mallocs, define number of BBuffers to save memory. PreallocData should be larger than local matrix size / Nb. max_bbuffers should be larger than local matrix size / (Number of GPUs * Nb).
+#Preallocate some data to avoid unnecessary dynamic mallocs,
+#define number of BBuffers to save memory. PreallocData should be
+#larger than local matrix size / Nb. max_bbuffers should be larger
+#than local matrix size / (Number of GPUs * Nb).
 #HPL_PARAMDEFS: -Op 60 -bb 17
 
-#Minimize the CPU workload, as soon as the local matrix size is below this threshold. Only applicable if GPURatio &lt; 1.0. This can be used to help the GPU ratio estimation, and forces GPURatio to 1.0 for small matrices.
+#Minimize the CPU workload, as soon as the local matrix size is below
+#this threshold. Only applicable if GPURatio &lt; 1.0. This can be
+#used to help the GPU ratio estimation, and forces GPURatio to 1.0
+#for small matrices.
 #HPL_PARAMDEFS: -Cm 2000000
 
 #Enable (default) / disable HPL warmup iteration
