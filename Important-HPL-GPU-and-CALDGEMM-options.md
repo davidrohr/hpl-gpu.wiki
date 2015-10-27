@@ -407,16 +407,32 @@ This is very similar to the async DGEMM above:
 <pre>
 #Preallocate some data to avoid unnecessary dynamic mallocs,
 #define number of BBuffers to save memory. PreallocData should be
-#larger than local matrix size / Nb. max_bbuffers should be larger
-#than local matrix size / (Number of GPUs * Nb).
+#larger than local matrix size / Height. max_bbuffers should be larger
+#than local matrix size / (Number of GPUs * Height).
 #HPL_PARAMDEFS: -Op 60 -bb 17
+</pre>
 
+Within each HPL iteration CALDGEMM has to allocate certain buffers. The `-Op` setting preallocates these buffers. You have to provide the maximum number of buffers required as argument. This can be calculated as Matrix Size / CALDGEMM Height (`-h` parameter, which is usually autoset by the DGEMM backend. Normal values of `-h` are between 2048 and 4096.)
+
+`-bb` sets the number of bbufers. There should be at least (Remaining Matrix size / (Number of GPUs * value of `-h`)) BBuffers.
+
+***
+
+<pre>
 #Minimize the CPU workload, as soon as the local matrix size is below
 #this threshold. Only applicable if GPURatio &lt; 1.0. This can be
 #used to help the GPU ratio estimation, and forces GPURatio to 1.0
 #for small matrices.
 #HPL_PARAMDEFS: -Cm 2000000
+</pre>
 
+The `-Cm` parameter disables the CPU fraction of the update DGEMM (and thus overrides `-j` parameter and all `-j*` parameters. This parameter can be used to make sure that ad the end of the run when Linpack is CPU limited all DGEMM workload is offloaded to the GPU.
+
+***
+
+<pre>
 #Enable (default) / disable HPL warmup iteration
 #HPL_WARMUP
 </pre>
+
+This setting runs one warmup itertion before HPL-GPU starts its actual benchmark. This neglects some of the slowdown-effects sometimes created by the first time a task is performed, like allocating temporary buffers in the GPU driver on for MPI. It is in general good to leave this enabled.
