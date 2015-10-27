@@ -187,17 +187,28 @@ HPL's standard random number generator will take very long (about half an hour) 
 ***
 
 <pre>
-#You can set several thresholds. If the remaining global matrix dimension is above the n-th threshold, the current NB for the next iteration is multiplied by the n-th multiplier
+#You can set several thresholds. If the remaining global matrix dimension is
+#above the n-th threshold, the current NB for the next iteration is
+#multiplied by the n-th multiplier
 #HPL_NB_MULTIPLIER_THRESHOLD: 20000;10000
 #HPL_NB_MULTIPLIER: 3;2
 
-#HPL-GPU can pass the command line parameters of dgemm_bench to caldgemm, these parameters are evaluated last overwriting all other settings, in this example restricting CALDGEMM to 2 GPUs.
-#HPL_PARAMDEFS: -Y 2 -Yu				//For using -Yu, either set -Ya as well, or use SetNumberDevices in HPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM of Make.Generic.Options file.
+#HPL-GPU can pass the command line parameters of dgemm_bench to caldgemm,
+#these parameters are evaluated last overwriting all other settings, in this
+#example restricting CALDGEMM to 2 GPUs.
+#HPL_PARAMDEFS: -Y 2 -Yu      //For using -Yu, either set -Ya as well, or
+                              //use SetNumberDevices in
+                              //HPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM of
+                              //Make.Generic.Options file.
 
 #Pin MPI runtime threads to these CPU core(s)
-HPL_MPI_AFFINITY: 1 					//3 * number of physical cores per socket (= 2nd virtual core of 1st core on socket 2
+HPL_MPI_AFFINITY: 1           //3 * number of physical cores per socket
+                              //(= 2nd virtual core of 1st core on socket 2
 
-#Change the thread order for NUMA architectures: 0: Default order, 1: Optimized order for CPU with Hyperthreading and interterleaved virtual cores, 2: Optimized for other NUMA systems.
+#Change the thread order for NUMA architectures:
+#0: Default order,
+#1: Optimized for CPU with Hyperthreading and interterleaved virtual cores,
+#2: Optimized for other NUMA systems.
 #It might make sense to just try all settings
 #HPL_PARAMDEFS: -: 0
 
