@@ -138,10 +138,17 @@ HPL_PARAMDEFS: -Ol amddgemm.so
 ***
 
 <pre>
-#This sets the GPU ratio, i.e. the fraction of the workload performed by the GPU. The following options exist: 1.0: All work performed by GPU, 0.0 <= GPURatio < 1.0: Fixed setting of
-#GPU Ratio, -1.0: Fully automatic GPU Ratio calculation, -1.0 < GPURatio < 0.0: This defines the negative initial GPU Ratio: during runtime the ratio is then dynamically adapted. This
-#means e.g. GPURatio = -0.9 will start with a ratio of 0.9, and then adapt it dynamically. The suggested settings are: 1.0 for GPU only and for efficiency optimized cases; In any other
-#case a negative initial setting is suggested. Please see also the advence GPURatio options below.
+#This sets the GPU ratio, i.e. the fraction of the workload performed by the
+#GPU. The following options exist:
+#1.0: All work performed by GPU,
+#0.0 <= GPURatio < 1.0: Fixed setting of GPU Ratio,
+#-1.0: Fully automatic GPU Ratio calculation,
+#-1.0 < GPURatio < 0.0: This defines the negative initial GPU Ratio; during
+#runtime the ratio is then dynamically adapted. This means e.g. GPURatio =
+#-0.9 will start with a ratio of 0.9, and then adapt it dynamically.
+#The suggested settings are: 1.0 for GPU only and for efficiency optimized
+#cases; In any other case a negative initial setting is suggested.
+#Please see also the advence GPURatio options below.
 HPL_PARAMDEFS: -j 1.0
 </pre>
 
