@@ -327,15 +327,31 @@ These options need to be enabled for Lookahead 3. `-Ap` enables lookahead 3 supp
 #HPL_DISABLE_LOOKAHEAD: 6000
 #HPL_LOOKAHEAD2_TURNOFF: 4000
 #HPL_LOOKAHEAD3_TURNOFF: 0
+</pre>
 
+***
+
+<pre>
 #Tool to find the duration of the core phase of HPL, needed to measure
 #power consumption and power efficiency.
 #HPL_DURATION_FIND_HELPER
+</pre>
 
+This option will print a timestamp directly before the start of the core phase of linpack and directly after it. These timestamps can be used to synchronize a power meter to measure the power during exactly the core phase. In addition, this option will add two 10 second periods of inactivity before and after the core phase. These give an obvious signature such that one can verify whether the timestamps are synchronized correctly.
+
+***
+
+<pre>
 #This defines the CPU core used for the device runtime. (-2 = same
 #as main thread (default), -1 = all cores available, >= 0 = select core)
 #HPL_PARAMDEFS: -tr -1
+</pre>
 
+See [[Thread to core pinning in HPL and CALDGEMM]] for details on thread pinning.
+
+***
+
+<pre>
 #In multi-node runs, the factorization causes significant CPU load on
 #some but not all nodes. Caldgemm tries to take this into accound for
 #automatic gpu ratio calculation, but sometimes this fails.
