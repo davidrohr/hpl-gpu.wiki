@@ -374,7 +374,16 @@ See [[Thread to core pinning in HPL and CALDGEMM]] for details on thread pinning
 ##HPL_PARAMDEFS: -Or 480    //Can be handled by
                             //HPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM
                             //in Make.Generic.Options file
+</pre>
 
+The `-Oa` option creates an additional asynchronous side-queue in CALDGEMM that can run small dgemms asynchronously. The idea is to offload some of the large dgemm cals during Linpack's factorization (which are still very small compared to the large update DGEMM that usually runs on the GPU) onto the GPU. This can reduce CPU load and thus improve overall performance at the end of the run when the CPU is the bottleneck. It also increases power efficiency. There are several options to tune this in more detail:
+ * `HPL_CALDGEMM_ASYNC_FACT_DGEMM` This defines a threshold for the maximum matrix size when the async queue is used. The idea is not to use it for very large matrices and then use it for matrices below HPL_CALDGEMM_ASYNC_FACT_DGEMM.
+ * `-Or` sets a minimum threshold for the m, n, and k parameters of DGEMM for GPU offload. If any of the parameters is below that threshold, the GPU is not used. This is because the GPU is not suited for very small DGEMMs.
+ * In the very first factorization iteration of Linpack, there is no GPU DGEMM running in parallel. This setting offloads DGEMMs during the first factorization iteration to the GPU regardless of the `HPL_CALDGEMM_ASYNC_FACT_DGEMM` setting.
+
+***
+
+<pre>
 #Same as above, but for the large Update-DTRSM (and DTRSM inside
 #the factorization below). Optimal value for performance and
 #efficiency is usually identical. Value must be tuned manually.
@@ -384,7 +393,18 @@ See [[Thread to core pinning in HPL and CALDGEMM]] for details on thread pinning
 #HPL_PARAMDEFS: -Od
 #HPL_CALDGEMM_ASYNC_FACT_DTRSM: 0
 #HPL_CALDGEMM_ASYNC_DTRSM_MIN_NB: 480
+</pre>
 
+This is very similar to the async DGEMM above:
+ * -Od is needed to enable asynchronous DTRSM at all.
+ * -Or sets the threshold for the minumum parameters m and k of NB.
+ * `HPL_CALDGEMM_ASYNC_FACT_DTRSM` Sets the threshold for the trailing matrix size to run async DTRSM during factorization. 0 disables it.
+ * `HPL_CALDGEMM_ASYNC_DTRSM` Sets the threshld for trailing matrix size for DTRSM outsite factorization.
+ * `HPL_CALDGEMM_ASYNC_DTRSM_MIN_NB` : Use in combination with HPL_NB_MULTIPLIER: sets a threshold for the minimum blocking size Nb required to run async DTRSM.
+
+***
+
+<pre>
 #Preallocate some data to avoid unnecessary dynamic mallocs,
 #define number of BBuffers to save memory. PreallocData should be
 #larger than local matrix size / Nb. max_bbuffers should be larger
