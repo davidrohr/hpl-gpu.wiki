@@ -92,10 +92,10 @@ Link HPL-GPU to `libcpupower`. This is required to use the `setcpufreq()` functi
 #alters the CPU frequency over time and disables some GPUs towards the
 #end for better efficiency.
 #HPL_DEFS     += -DHPL_CUSTOM_PARAMETER_CHANGE="if (j == startrow) setcpufreq(3000000, 3000000);"
-#HPL_DEFS     += DHPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM="cal_dgemm->SetNumberDevices(factorize_first_iteration || global_m_remain > 50000 ? 4 : (global_m_remain > 35000 ? 3 : (global_m_remain > 25000 ? 2 : 1)));if (curcpufreq >= 2200000 && global_m_remain > 100000) setcpufreq(2200000, 1200000); else if (global_m_remain < 50000 && global_m_remain >= 50000 - K) setcpufreq(2700000, 1200000); else if (global_m_remain < 70000 && global_m_remain >= 70000 - K) setcpufreq(2400000, 2400000); else if (global_m_remain < 85000 && global_m_remain >= 85000 - K) setcpufreq(2200000, 2200000); else if (global_m_remain < 95000 && global_m_remain >= 95000 - K) setcpufreq(2000000, 2000000);"
+#HPL_DEFS     += DHPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM="cal_dgemm->SetNumberDevices(factorize_first_iteration || global_m_remain > 50000 ? 4 : (global_m_remain > 35000 ? 3 : (global_m_remain > 25000 ? 2 : 1)));if (curcpufreq >= 2200000 && global_m_remain > 100000) setcpufreq(2200000, 1200000); else if (global_m_remain &lt; 50000 && global_m_remain >= 50000 - K) setcpufreq(2700000, 1200000); else if (global_m_remain &lt; 70000 && global_m_remain >= 70000 - K) setcpufreq(2400000, 2400000); else if (global_m_remain &lt; 85000 && global_m_remain >= 85000 - K) setcpufreq(2200000, 2200000); else if (global_m_remain &lt; 95000 && global_m_remain >= 95000 - K) setcpufreq(2000000, 2000000);"
 #This second example alters the AsyncDGEMMThreshold with the remaining matrix
 #size, and adepts the pipeline mid marker -Aq dynamically
-#HPL_DEFS      += -DHPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM="if (factorize_first_iteration) {cal_info.AsyncDGEMMThreshold = 256;} else if (global_m_remain < 125000) {cal_info.AsyncDGEMMThreshold = 480;} else if (global_m_remain < 155000) {cal_info.AsyncDGEMMThreshold = 1920;} else {cal_info.AsyncDGEMMThreshold = 3840;} if (factorize_first_iteration || global_m_remain > 50000) cal_info.PipelinedMidMarker = 25000; else cal_info.PipelinedMidMarker = global_m_remain / 2 + 1000;"
+#HPL_DEFS      += -DHPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM="if (factorize_first_iteration) {cal_info.AsyncDGEMMThreshold = 256;} else if (global_m_remain &lt; 125000) {cal_info.AsyncDGEMMThreshold = 480;} else if (global_m_remain &lt; 155000) {cal_info.AsyncDGEMMThreshold = 1920;} else {cal_info.AsyncDGEMMThreshold = 3840;} if (factorize_first_iteration || global_m_remain > 50000) cal_info.PipelinedMidMarker = 25000; else cal_info.PipelinedMidMarker = global_m_remain / 2 + 1000;"
 
 #As above, but this time we modify some factorization parameters over time.
 #(Relevant for older AMD processors)
@@ -141,9 +141,9 @@ HPL_PARAMDEFS: -Ol amddgemm.so
 #This sets the GPU ratio, i.e. the fraction of the workload performed by the
 #GPU. The following options exist:
 #1.0: All work performed by GPU,
-#0.0 &lt;= GPURatio < 1.0: Fixed setting of GPU Ratio,
+#0.0 &lt;= GPURatio &lt; 1.0: Fixed setting of GPU Ratio,
 #-1.0: Fully automatic GPU Ratio calculation,
-#-1.0 < GPURatio < 0.0: This defines the negative initial GPU Ratio; during
+#-1.0 &lt; GPURatio &lt; 0.0: This defines the negative initial GPU Ratio; during
 #runtime the ratio is then dynamically adapted. This means e.g. GPURatio =
 #-0.9 will start with a ratio of 0.9, and then adapt it dynamically.
 #The suggested settings are: 1.0 for GPU only and for efficiency optimized
@@ -257,7 +257,7 @@ HPL_MPI_AFFINITY: 1 					//3 * number of physical cores per socket (= 2nd virtua
 #Preallocate some data to avoid unnecessary dynamic mallocs, define number of BBuffers to save memory. PreallocData should be larger than local matrix size / Nb. max_bbuffers should be larger than local matrix size / (Number of GPUs * Nb).
 #HPL_PARAMDEFS: -Op 60 -bb 17
 
-#Minimize the CPU workload, as soon as the local matrix size is below this threshold. Only applicable if GPURatio < 1.0. This can be used to help the GPU ratio estimation, and forces GPURatio to 1.0 for small matrices.
+#Minimize the CPU workload, as soon as the local matrix size is below this threshold. Only applicable if GPURatio &lt; 1.0. This can be used to help the GPU ratio estimation, and forces GPURatio to 1.0 for small matrices.
 #HPL_PARAMDEFS: -Cm 2000000
 
 #Enable (default) / disable HPL warmup iteration
