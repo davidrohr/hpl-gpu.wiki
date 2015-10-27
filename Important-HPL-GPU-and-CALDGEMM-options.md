@@ -199,61 +199,128 @@ HPL's standard random number generator will take very long (about half an hour) 
 #multiplied by the n-th multiplier
 #HPL_NB_MULTIPLIER_THRESHOLD: 20000;10000
 #HPL_NB_MULTIPLIER: 3;2
+</pre>
 
-#HPL-GPU can pass the command line parameters of dgemm_bench to caldgemm,
-#these parameters are evaluated last overwriting all other settings, in this
-#example restricting CALDGEMM to 2 GPUs.
+Tuning of this parameter is explained in section 4 of [[HPL Tuning]].
+
+***
+
+<pre>
+#Restrict CALDGEMM to 2 GPUs.
 #HPL_PARAMDEFS: -Y 2 -Yu      //For using -Yu, either set -Ya as well, or
                               //use SetNumberDevices in
                               //HPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM of
                               //Make.Generic.Options file.
+</pre>
 
+Here you can set the number of devices to use, otherwise CALDGEMM will use all devices.
+This is helpfull for tests and needed if you want to run multiple MPI processes per node as explained in Example 5 of [[Thread to core pinning in HPL and CALDGEMM]]. Towards the end of the run, you might want to reduce the number of GPUs, mostly to improve power efficiency. For this, you can use the `SetNumberDevices()` function in `HPL_CUSTOM_PARAMETER_CHANGE_CALDGEMM` function, and you can use the `-Ya` parameter here to test this. In that case, the `-Yu` parameter might yield you better async factorization / DTRSM performance, because it will use the GPUs not used for GPU DGEMM for these purposes. (Async factorization / DTRSM is enabled via `-Oa` and `-Od` settings as described below.)
+
+***
+
+<pre>
 #Pin MPI runtime threads to these CPU core(s)
 HPL_MPI_AFFINITY: 1           //3 * number of physical cores per socket
                               //(= 2nd virtual core of 1st core on socket 2
+</pre>
 
+This sets the affinity of the MPI runtime threads. Consider that there is also the CALDGEMM broadcast thread which should have a related affinity. See [[Thread to core pinning in HPL and CALDGEMM]] for details.
+
+***
+
+<pre>
 #Change the thread order for NUMA architectures:
 #0: Default order,
 #1: Optimized for CPU with Hyperthreading and interterleaved virtual cores,
 #2: Optimized for other NUMA systems.
 #It might make sense to just try all settings
 #HPL_PARAMDEFS: -: 0
+</pre>
 
-#Mostly on Intel CPUs with Hyperthreading, it make make sense to limit the
+Details are explained in [[Thread to core pinning in HPL and CALDGEMM]].
+
+***
+
+<pre>
+#Mostly on Intel CPUs with Hyperthreading, it might make sense to limit the
 #number of LASWP cores to the number of physical cores - n (with n the number
 #of caldgemm threads, 1 for OpenCL)
 #HPL_NUM_LASWP_CORES: 19
+</pre>
 
+On a system with HyperThreading and with `-Oc 1` you will usually want to set this to the number of physical CPU cores - 1 (-1 for the GPU related thread). See [[Thread to core pinning in HPL and CALDGEMM]] for details.
+
+***
+
+<pre>
 #NUMA Memory interleaving:
 #0 -> Disabled,
 #1 -> Interleave all memory,
 #2 -> Interleave matrix-memory (default)
 #HPL_INTERLEAVE_MEMORY: 2
+</pre>
 
+In general, you will want to set this to 2 on every NUMA system. The only exclusion is if you run multiple MPI processes per node as explained in example 5 of [[Thread to core pinning in HPL and CALDGEMM]]. The setting of 1 is usually just a slightly worse alternative of 2.
+
+***
+
+<pre>
 #You can reorder the GPU device numbering. In general, it is good to
 #interleave NUMA nodes, i.e. if you have 2 NUMA nodes, 8 GPUs, GPUs
 #0 to 3 on node 0, GPUs 4 to 7 on node 1, the below setting is suggested.
 #Keep in mind that the altered numbering affects other settings relative
 #to GPU numbering, e.g. GPU_ALLOC_MAPPING
 #HPL_PARAMDEFS: -/ 0;4;2;6;1;5;3;7 
+</pre>
 
+***
+
+<pre>
 #Define CPU cores used to allocated GPU related memory. You should chose
 #the correct NUMA nodes. For the above 8-GPU example and 2 10-core CPUs
 #(with Hyperthreading) the following would be good:
 #HPL_PARAMDEFS: -UA0 0 -UA1 39 -UA2 0 -UA3 39 -UA4 0 -UA5 39 -UA6 0 -UA7 39
+</pre>
 
+***
+
+<pre>
 #Apply only to odd MPI ranks: Exclude some cores from CALDGEMM / HPL-GPU
 #!%2,1 HPL_PARAMDEFS: -@ 8;9;18;19
+</pre>
 
+This example excludes CPU cores 8,9,18,and 19 from HPL and CALDGEMM usage.
+It uses the special syntax !%2,1 to apply this setting only to odd numbered MPI ranks of a multi-node run. See Section 1 of [[HPL Tuning]] for an explanation of the syntax.
+
+
+***
+
+<pre>
 #SimpleGPUScheduling mode: 0 / outcommented: standard round-robin use of
 #command queues - 1 / use dedicated queues for sent, receive, kernels.
 #For AMD GPUs you want to enable this!
 #HPL_PARAMDEFS: -OQ
+</pre>
 
+CALDGEMM provides various GPU command queue scheduling modes:
+ * Standard: (Enabled via `-Oq 0`): 3 queues are used in a round robin fashion, each queue performs transfers in both directions and kernel executions. Buffers are synchronized by the host.
+ * SimpleQueueing: (Enabled via `-Oq`, default): As Standard, but synchronization is performed by the GPU by default.
+ * AlternateSimpleQueueing: (Enabled via `-Oq -OQ`, or only by `-OQ`): Uses GPU synchronization as SimpleQueueing and also uses three command queues. But, queue 0 is only used for transfers to the device, queue 1 is only used for transfers to the host, and queue 2 is only used for kernels. This makes sure that at every point in time only 1 kernel can be running. This fixes some performance problems on some GPUs. This can improve results on AMD GPUs and usually yields worse results on NVIDIA GPUs. Alternate queueing has the additional benefit of better overlapping sends and receives to the GPU.
+ * AlternateSimpleMultiQueueing: (Enabled via `-Oq -OQ -OM`, on only by `-OM`): As the alternate queueing, but it uses multiple Queues for the kernel calls. It is thus similar to SimpleQueueing but has the improved transfer overlapping of the AlternateSimpleQueueing. Still, it is the most complex one with most synchronization.
+
+***
+
+<pre>
 #Outcomment the following to support lookahead 3 and set -Aq appropriate.
 #If you have sufficient GPU memory, enable also -Ab 1
 #HPL_PARAMDEFS: -Ap -Aq 25000 -Ab 1
+</pre>
 
+These options need to be enabled for Lookahead 3. `-Ap` enables lookahead 3 support in general. `-Aq` sets the mitmarker when lookahead 3 starts, i.e. as soon as the previous iteration has finished its DGEMM until column set via `-Aq`, the current iteration initializes the DTRSM pipeline until this column. Usually, this value should be at least 4-5 times the block size Nb, but it should be less than half the remaining matrix size. Ideally, the value of `-Aq` is changed dynamically via `CALDGEMM_CUSTOM_PARAMETER_CHANGE_CALDGEMM` as in the example above.
+
+***
+
+<pre>
 #These option can define cutoff points (remaining local matrix size)
 #where the Lookahead and Lookahead 2 features are turned off. (Needed
 #for older AMD processors for better performance).
