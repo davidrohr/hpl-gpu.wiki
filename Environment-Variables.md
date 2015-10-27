@@ -18,3 +18,5 @@ In order to allow allocation of large amount of pinned memory you need to set th
 * `ulimit -v unlimited`
 * `ulimit -m unlimited`
 * `ulimit -l unlimited`
+
+* In case you want to use NVIDIA CUDA and not OpenCL or CAL, you have to export `CUDA_PATH` instead of `AMDAPPSDKROOT`.
