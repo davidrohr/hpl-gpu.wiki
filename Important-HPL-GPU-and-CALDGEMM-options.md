@@ -20,7 +20,9 @@ Set to 1 to enable MPI. If set to zero, all MPI calls are replaced by a single-n
 ***
 
 <pre>
-#This option defines the verbosity level of HPL-GPU. The setting ranges from 0 (no output) to 4 (very verbose), default is 3. For many-node runs the suggested setting is 1.
+#This option defines the verbosity level of HPL-GPU.
+#The setting ranges from 0 (no output) to 4 (very verbose), default is 3.
+#For many-node runs the suggested setting is 1.
 HPL_CONFIG_VERBOSE = 3
 </pre>
 Verbosity levels are:
