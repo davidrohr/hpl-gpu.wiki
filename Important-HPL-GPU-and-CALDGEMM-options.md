@@ -362,7 +362,13 @@ See [[Thread to core pinning in HPL and CALDGEMM]] for details on thread pinning
 #-jp (GPURatioPenalties), -jq (GPURatioPenaltyFactor). If you do not
 #want them to interfere with ratio calculation, set them all to 0!
 #HPL_PARAMDEFS: -jf 0.9
+</pre>
 
+See [[CALDGEMM Command Line Options]] for a detailed list of all the `-j` and `-j*` parameters related to the splitting of the Matrix onto CPU and GPU.
+
+***
+
+<pre>
 #Offload some steps during the factorization to the GPU. Offloading
 #is active as soon as local matrix size is lower than the defined
 #parameter. For best efficiency, you want to enable this always,
