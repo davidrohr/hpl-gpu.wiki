@@ -116,28 +116,58 @@ This can set a threshold for GPU temperature. As soon as the temperature of the 
 
 Use this `HPL_PARAMDEFS` to place arbitrary CALDGEMM options using CALDGEMM's `dgemm_bench` [parameter syntax](CALDGEMM Command Line Options).
 
+***
+
 <pre>
 #In case the selected backend is OpenCL, this setting chooses the 3rd party library file that provides the OpenCL kernels.
 HPL_PARAMDEFS: -Ol amddgemm.so
+</pre>
 
+***
+
+<pre>
 #This sets the GPU ratio, i.e. the fraction of the workload performed by the GPU. The following options exist: 1.0: All work performed by GPU, 0.0 <= GPURatio < 1.0: Fixed setting of
 #GPU Ratio, -1.0: Fully automatic GPU Ratio calculation, -1.0 < GPURatio < 0.0: This defines the negative initial GPU Ratio: during runtime the ratio is then dynamically adapted. This
 #means e.g. GPURatio = -0.9 will start with a ratio of 0.9, and then adapt it dynamically. The suggested settings are: 1.0 for GPU only and for efficiency optimized cases; In any other
 #case a negative initial setting is suggested. Please see also the advence GPURatio options below.
 HPL_PARAMDEFS: -j 1.0
+</pre>
 
+Be aware that there are more related settings (-jm, -jt, -js, -jl, -jp, -jq) below.
+
+***
+
+<pre>
 #This defines the CPU core used for the management thread (-K) and for the broadcast thread (-Kb: -2 = MPI affinity). If unset this is autodetected. Optionally set -KG and -KN
 HPL_PARAMDEFS: -K 0 -Kb -2
 #HPL_PARAMDEFS: -KG 0 -KN 20
+</pre>
 
+Please refer to [[Thread to core pinning in HPL and CALDGEMM]] for an overview of all CPU pinning options.
+
+***
+
+<pre>
 #Local matrix size for which alternate lookahead is activated. Usualy you want to leave this infinitely high. For optimized efficiency, always activate.
 #For optimized performance, you can lower this setting in some cases. Optimal value must be tuned manually.
 HPL_PARAMDEFS: -Ca 10000000
+</pre>
 
+See section 3b of [[HPL Tuning]] for a reference how to obtain the optimal AlternateLookahead settings.
+
+***
+
+<pre>
 #Use the fast random number generator (faster initialization of the program, should be disabled for official runs)
 #0: Disabled, 1: Only fast initialization (cannot verify), 2: Fast Initialization and Verification (default)
 #HPL_FASTRAND: 2
+</pre>
 
+HPL's standard random number generator will take very long (about half an hour) for large matrices like 256GB+. HPL-GPU has a faster multi-threaded RNG which will however produce different numbers. For official runs, you should use the standard RNG and set this to 0. For testing, you should set it to 2. (There is principally no reason to set this to 1, because in that case the HPL-GPU result cannot be verified.)
+
+***
+
+<pre>
 #You can set several thresholds. If the remaining global matrix dimension is above the n-th threshold, the current NB for the next iteration is multiplied by the n-th multiplier
 #HPL_NB_MULTIPLIER_THRESHOLD: 20000;10000
 #HPL_NB_MULTIPLIER: 3;2
