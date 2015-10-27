@@ -31,6 +31,17 @@ The syntax in the generic configuration file `HPL-GPU.conf` is always:
 <pre>PARAMETERNAME: PARAMETERSETTING</pre>
 For boolean settings, you can just use PARAMETERNAME without colon and the setting to set the setting to true, and use `PARAMETERNAME: 0` for disabling it. Later settings will overwrite previous settings. The `HPL_PARAMDEFS` is a bit special in the way that they do not override each other, but all of them are parsed.
 
+Valid options in the runtime configuration file are: HPL_PARAMDEFS, HPL_WARMUP, HPL_FASTRAND, HPL_NUM_LASWP_CORES, HPL_DISABLE_LOOKAHEAD, HPL_LOOKAHEAD2_TURNOFF, HPL_LOOKAHEAD3_TURNOFF, HPL_DURATION_FIND_HELPER, HPL_CALDGEMM_ASYNC_FACT_DGEMM, HPL_CALDGEMM_ASYNC_FACT_FIRST, HPL_CALDGEMM_ASYNC_DTRSM, HPL_CALDGEMM_ASYNC_DTRSM_MIN_NB, HPL_CALDGEMM_ASYNC_FACT_DTRSM, HPL_NB_MULTIPLIER, 
+HPL_NB_MULTIPLIER_THRESHOLD, HPL_MPI_AFFINITY, HPL_INTERLEAVE_MEMORY.
+These options are explained in [[Important HPL GPU and CALDGEMM options]].
+
+Lines starting with "#" are treated as comments, and everything within a line after a "//" is ignored.
+
+For multi-GPU runs, you might want to restrict some settings to certain nodes or ranks, which is facilitated by the "!" operator. Lines can start with "!#", "!N", and "!%":
+ * `!Nmynode HPL_PARAMDEFS:` will apply the setting only on nodes with hostname "mynode".
+ * `!#n HPL_PARAMDEFS:` will apply the setting only on MPI rank n.
+ * `!%n,k HPL_PARAMDEFS:` will apply the setting to all nodes with MPI rank x, such that x % n = k.
+
 ---------
 # 2) Tuning
 ---------
