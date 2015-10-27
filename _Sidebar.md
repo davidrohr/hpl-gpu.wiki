@@ -8,7 +8,7 @@
  * [CALDGEMM Performance Optimization Guide (CAL OpenCL without GPU_C)](CALDGEMM-Performance-Optimization-Guide-(CAL---OpenCL-without-GPU_C))
  * [CALDGEMM Performance Optimization Guide (OpenCL CUDA)](CALDGEMM-Performance-Optimization-Guide-(OpenCL---CUDA))
  * [[Thread to core pinning in HPL and CALDGEMM]]
- * [Important HPL GPU CALDGEMM options](Important-HPL-GPU---CALDGEMM-options)
+ * [Important HPL GPU / CALDGEMM options](Important-HPL-GPU---CALDGEMM-options)
 
 Tools / Information
  * [[Analysis Plots of HPL GPU Runs]]
