@@ -45,13 +45,32 @@ HPL_CALDGEMM_BACKEND = opencl
 
 Select the CALDGEMM backend used for HPL. The respective backend must be enabled in the CALDGEMM config file [config_options.mak](<https://github.com/davidrohr/caldgemm/blob/master/config_options.sample>). Possible options are: **opencl, cuda, cal, cpu**. Be advised that the [environment variables](Environment-Variables) $AMDAPPSDKROOT or $CUDA_PATH respectively must be set.
 
+***
+
 <pre>
 HPL_USE_LTO   = 1
 #HPL_AGGRESSIVE_OPTIMIZATION = 1
+</pre>
+`HPL_USE_LTO` enables GCC link time optimization. If you enable this option, you might also want to enable LTO for CALDGEMM in [config_options.mak](<https://github.com/davidrohr/caldgemm/blob/master/config_options.sample>), because CALDGEMM is linked statically.
 
+`HPL_AGGRESSIVE_OPTIMIZATION` enables more aggressive compiler optimizations. The aggressive and non-aggressive levels are defined in [Make.Generic](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/Make.Generic>).
+
+***
+
+<pre>
 #Use AVX LASPW implementation
 HPL_DEFS      += -DHPL_LASWP_AVX 
+</pre>
+There are three implementations of LASWP provided by HPL.
+ * An AVX2 version that requires an Intel Haswell CPU or newer.
+ * An SSE version for all other CPUs.
+ * The legacy x86 version that comes with standard HPL.
 
+You should enable `HPL_LASWP_AVX` on Haswell CPUs or newer. Otherwise HPL-GPU will use the SSE version. (You can use the compile-time constant [`-DUSE_ORIGINAL_LASWP`](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/readme>) for the legacy x86 version. On AMD CPUs you might also want to enable [`-DHPL_HAVE_PREFETCHW`](<https://github.com/davidrohr/hpl-gpu/blob/master/setup/readme>)
+
+***
+
+<pre>
 #This setting links HPL to libcpufreq, allowing to change CPU frequencies during runtime. This can be used to obtain better efficiency.
 #HPL_DEFS     += -DHPL_CPUPOWER
 
