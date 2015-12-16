@@ -32,6 +32,8 @@ fast4 1.0
 slow1 0.66
 slow2 0.66</pre>
 
+The slow nodes achieve 2/3 of the performance of the fast node, so the ratio is 0.66 to 1.0.
+
 `HPL.dat` should look like this (only relevant lines shown):
 <pre>1            PMAP process mapping (0=Row-,1=Column-major)
 2            Ps
@@ -44,10 +46,13 @@ fast3
 fast4
 slow1
 slow2</pre>
-Note that in principle any combination that produces columns of consistent speed is valid. The two slow nodes could also be in positions one and two, or in the positions three and four of the hostfile. The following hostfile should be avoided, as it case two slow process columns and performance of nodes `fast3` and `fast4`would be wasted.
+In this case, process columns 1 and 2 are composed of fast nodes, process column 3 consists of slow nodes.
+
+Note that in principle any combination that produces columns of consistent speed is valid. The two slow nodes could also be in positions one and two, or in the positions three and four of the hostfile. The following hostfile should be avoided, as it contains two slow process columns and performance of nodes `fast3` and `fast4`would be wasted.
 <pre>fast1
 fast2
 fast3
 slow1
 fast4
 slow2</pre>
+I.e., in this setup only process column 1 would run with full performance, while all 4 nodes of process columns 2 and 3 would run with the performance of the slow nodes.
